@@ -23,6 +23,7 @@ Reines HTML/CSS/JavaScript – kein Build, keine Installation, keine Internetver
 | 9 | Elektrizität | E-Lehre: Teste dich selbst |
 | 10 | Induktion und Transformator | Transformator-Labor |
 | 10 | Induktion und Transformator | Elektromagnetismus: Teste dich selbst |
+| 10 | Induktion und Transformator | Die Diode – Lernpfad |
 | 10 | Elektrische Energieversorgung | Vom Kraftwerk zur Steckdose |
 
 **Informatik** (eigener Reiter in der Übersicht):
