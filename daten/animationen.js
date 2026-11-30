@@ -110,6 +110,15 @@ window.PHYSIK = {
     },
     {
       klasse: 10,
+      thema: 'Induktion und Transformator',
+      titel: 'Die Diode – Lernpfad',
+      beschreibung: 'Stunde 6: Wie macht ein Ladegerät aus 230 V nur noch 5 V? Gruppenarbeit mit Steckbrett und iPad: Diode als Ventil, Polungsanzeiger, Diode an Wechselspannung, Brücke mit vier Dioden und Kondensator.',
+      datei: 'animationen/klasse-10/induktion-transformator/die-diode-lernpfad/index.html',
+      icon: '🔌',
+      tags: ['Diode', 'Gleichrichter', 'Wechselspannung', 'Gleichspannung', 'Ladegerät', 'LED', 'Kondensator']
+    },
+    {
+      klasse: 10,
       thema: 'Elektrische Energieversorgung',
       titel: 'Vom Kraftwerk zur Steckdose',
       beschreibung: 'Lernumgebung (Stunde 5): Der Weg der Energie vom Generator über Hochspannungsleitungen und Umspannwerke bis zur Steckdose. Mit Animationen, Simulationen, Arbeitsblatt-Aufgaben und Abschlussquiz.',
