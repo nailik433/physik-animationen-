@@ -28,6 +28,15 @@ window.PHYSIK = {
       tags: ['Magnetismus', 'Selbsttest', 'Polregel', 'Elementarmagnete', 'Feldlinien', 'Oersted', 'Kompass', 'Blitz-Check']
     },
     {
+      klasse: 7,
+      thema: 'Optik',
+      titel: 'Licht durch ein Loch – Randstrahlen',
+      beschreibung: 'Lichtquelle, Lochschirm und Schirm von der Seite: Abstände und Lochgröße verschieben und beobachten, wie groß der helle Fleck wird – mit Randstrahlen, als Punkt oder als echte Flamme mit unscharfem Rand.',
+      datei: 'animationen/klasse-7/optik/licht-durch-ein-loch/index.html',
+      icon: '💡',
+      tags: ['Lichtausbreitung', 'Randstrahlen', 'Lochkamera', 'Schatten', 'Lichtquelle', 'Loch']
+    },
+    {
       klasse: 8,
       thema: 'Kräfte',
       titel: 'Goldene Regel der Mechanik',
