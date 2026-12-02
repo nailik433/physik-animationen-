@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licht durch ein Loch – Randstrahlen</title>
+<style>
+  :root { --ink:#1B2A4A; --muted:#5b6475; --line:#d7dbe3; --light:#F2B705; --lightsoft:rgba(242,183,5,.28); --ray:#1A3A8A; --ray2:#C0392B; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--ink); background:#fff; }
+  header { padding:14px 24px 6px; display:flex; align-items:baseline; gap:18px; flex-wrap:wrap; }
+  h1 { font-size:26px; margin:0; }
+  header p { margin:0; color:var(--muted); font-size:16px; }
+  main { padding:0 24px 18px; }
+  .stage { border:1px solid var(--line); border-radius:12px; background:#fbfbfd; }
+  svg { width:100%; height:auto; display:block; }
+  .controls { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap:12px 28px; margin-top:14px; }
+  .ctl label { display:flex; justify-content:space-between; font-size:17px; font-weight:bold; margin-bottom:4px; }
+  .ctl input[type=range] { width:100%; height:28px; accent-color: var(--ink); }
+  .mode { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  .mode button { font-size:17px; padding:10px 16px; border-radius:10px; border:2px solid var(--ink); background:#fff; color:var(--ink); cursor:pointer; font-weight:bold; }
+  .mode button.on { background:var(--ink); color:#fff; }
+  .readout { margin-top:14px; display:flex; gap:22px; flex-wrap:wrap; font-size:18px; }
+  .readout b { font-size:22px; }
+  .hint { margin-top:10px; color:var(--muted); font-size:16px; min-height:1.4em; }
+  .tog { margin-left:auto; display:flex; align-items:center; gap:8px; font-size:16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Licht durch ein Loch</h1>
+  <p>Verschiebe Lichtquelle und Schirm. Wie groß wird der helle Fleck?</p>
+</header>
+<main>
+  <div class="stage"><svg id="sv" viewBox="0 0 1000 460" role="img" aria-label="Lichtquelle, Lochschirm und Schirm von der Seite mit Randstrahlen"></svg></div>
+  <div class="mode">
+    <button id="mPunkt" class="on">Lichtquelle als Punkt</button>
+    <button id="mFlamme">Echte Flamme (ca. 2 cm hoch)</button>
+    <label class="tog"><input type="checkbox" id="showRays" checked> Randstrahlen zeigen</label>
+  </div>
+  <div class="controls">
+    <div class="ctl"><label><span>Abstand Lichtquelle – Loch</span><span id="va"></span></label><input id="a" type="range" min="3" max="30" step="0.5" value="15"></div>
+    <div class="ctl"><label><span>Abstand Loch – Schirm</span><span id="vb"></span></label><input id="b" type="range" min="5" max="40" step="0.5" value="20"></div>
+    <div class="ctl"><label><span>Größe des Lochs</span><span id="vd"></span></label><input id="d" type="range" min="0.3" max="3" step="0.1" value="1"></div>
+  </div>
+  <div class="readout" id="ro"></div>
+  <div class="hint" id="hint"></div>
+</main>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const sv = document.getElementById("sv");
+const $ = id => document.getElementById(id);
+let mode = "punkt";
+const FLAME = 2.0;            // Flammenhöhe in cm
+const PX = 13;                // Pixel pro cm (gleich in x und y: Winkel stimmen)
+const X0 = 70, Y0 = 230;      // Lichtquelle (Mitte)
+function el(tag, attrs, parent = sv) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+function fmt(x) { return x.toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 }); }
+
+function draw() {
+  const a = +$("a").value, b = +$("b").value, d = +$("d").value;
+  $("va").textContent = fmt(a) + " cm"; $("vb").textContent = fmt(b) + " cm"; $("vd").textContent = fmt(d) + " cm";
+  const s = mode === "punkt" ? 0 : FLAME;
+  const xs = X0, xh = X0 + a * PX, xw = X0 + (a + b) * PX;
+  const Y = y => Y0 - y * PX;             // cm (nach oben positiv) -> px
+  sv.innerHTML = "";
+  // Boden-/Achsenlinie
+  el("line", { x1: 20, y1: Y0, x2: 980, y2: Y0, stroke: "#e3e6ec", "stroke-dasharray": "6 6" });
+  // Geometrie: Strahl von Quellenpunkt ys durch Lochrand yh trifft Schirm bei ys + (yh-ys)(a+b)/a
+  const k = (a + b) / a;
+  const hit = (ys, yh) => ys + (yh - ys) * k;
+  const outerTop = hit(-s / 2, d / 2), outerBot = hit(s / 2, -d / 2);
+  const coreTop = hit(s / 2, d / 2), coreBot = hit(-s / 2, -d / 2);
+  const hasCore = coreTop > coreBot + 1e-9;
+  // Lichtkegel (Füllung)
+  if (s === 0) {
+    el("polygon", { points: `${xs},${Y(0)} ${xh},${Y(d / 2)} ${xw},${Y(outerTop)} ${xw},${Y(outerBot)} ${xh},${Y(-d / 2)}`, fill: "var(--lightsoft)" });
+  } else {
+    el("polygon", { points: `${xh},${Y(d / 2)} ${xw},${Y(outerTop)} ${xw},${Y(outerBot)} ${xh},${Y(-d / 2)}`, fill: "rgba(242,183,5,.14)" });
+    if (hasCore) el("polygon", { points: `${xh},${Y(d / 2)} ${xw},${Y(coreTop)} ${xw},${Y(coreBot)} ${xh},${Y(-d / 2)}`, fill: "rgba(242,183,5,.32)" });
+    el("polygon", { points: `${xs},${Y(s / 2)} ${xh},${Y(d / 2)} ${xh},${Y(-d / 2)} ${xs},${Y(-s / 2)}`, fill: "rgba(242,183,5,.22)" });
+  }
+  // Randstrahlen
+  if ($("showRays").checked) {
+    const ray = (ys, yh, col, dash) => el("line", { x1: xs, y1: Y(ys), x2: xw, y2: Y(hit(ys, yh)), stroke: col, "stroke-width": 3, "stroke-dasharray": dash || "", "stroke-linecap": "round" });
+    if (s === 0) { ray(0, d / 2, "var(--ray)"); ray(0, -d / 2, "var(--ray)"); }
+    else { ray(-s / 2, d / 2, "var(--ray2)", "8 6"); ray(s / 2, -d / 2, "var(--ray2)", "8 6"); ray(s / 2, d / 2, "var(--ray)"); ray(-s / 2, -d / 2, "var(--ray)"); }
+  }
+  // Lochschirm (Wand mit Loch)
+  const wallH = 13;
+  el("rect", { x: xh - 5, y: Y(wallH), width: 10, height: (wallH - d / 2) * PX, fill: "#222" });
+  el("rect", { x: xh - 5, y: Y(-d / 2), width: 10, height: (wallH - d / 2) * PX, fill: "#222" });
+  // Schirm
+  el("rect", { x: xw, y: Y(16.5), width: 12, height: 33 * PX, fill: "#fff", stroke: "#333", "stroke-width": 2 });
+  // Fleck auf dem Schirm
+  if (s === 0) {
+    el("rect", { x: xw - 2, y: Y(outerTop), width: 16, height: (outerTop - outerBot) * PX, fill: "var(--light)" });
+  } else {
+    const gid = "g" + Math.random().toString(36).slice(2);
+    const defs = el("defs", {});
+    const lg = el("linearGradient", { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    const tot = outerTop - outerBot;
+    const stops = hasCore ? [[0, 0], [(outerTop - coreTop) / tot, 1], [(outerTop - coreBot) / tot, 1], [1, 0]]
+                          : [[0, 0], [.5, Math.max(.15, (d / s) * 0.9)], [1, 0]];
+    stops.forEach(([o, op]) => el("stop", { offset: o, "stop-color": "#F2B705", "stop-opacity": Math.min(1, op) }, lg));
+    el("rect", { x: xw - 2, y: Y(outerTop), width: 16, height: tot * PX, fill: `url(#${gid})` });
+  }
+  // Lichtquelle
+  if (s === 0) {
+    el("circle", { cx: xs, cy: Y(0), r: 9, fill: "#111" });
+    el("circle", { cx: xs, cy: Y(0), r: 4, fill: "var(--light)" });
+  } else {
+    el("path", { d: `M ${xs} ${Y(s / 2 + .15)} C ${xs + 14} ${Y(0)}, ${xs + 10} ${Y(-s / 2)}, ${xs} ${Y(-s / 2)} C ${xs - 10} ${Y(-s / 2)}, ${xs - 14} ${Y(0)}, ${xs} ${Y(s / 2 + .15)} Z`, fill: "#F5A623", stroke: "#B8650A", "stroke-width": 2 });
+  }
+  // Beschriftungen
+  const lab = (x, y, t, anchor = "middle") => { const e = el("text", { x, y, "font-size": 18, "font-weight": "bold", "text-anchor": anchor, fill: "#1B2A4A" }); e.textContent = t; };
+  lab(20, Y0 + 205, s === 0 ? "Lichtquelle (Punkt)" : "Flamme", "start");
+  lab(xh, Y0 + 205, "Loch");
+  lab(Math.min(xw + 6, 960), Y0 + 205, "Schirm", "end");
+  // Maßpfeile
+  const dim = (x1, x2, y, t) => { el("line", { x1, y1: y, x2, y2: y, stroke: "#5b6475", "stroke-width": 1.5 });
+    [x1, x2].forEach(x => el("line", { x1: x, y1: y - 7, x2: x, y2: y + 7, stroke: "#5b6475", "stroke-width": 1.5 }));
+    const e = el("text", { x: (x1 + x2) / 2, y: y - 8, "font-size": 15, "text-anchor": "middle", fill: "#5b6475" }); e.textContent = t; };
+  dim(xs, xh, 24, fmt(a) + " cm"); dim(xh, xw, 24, fmt(b) + " cm");
+  // Anzeige
+  const outer = outerTop - outerBot;
+  let html = `<span>Heller Fleck: <b>${fmt(outer)} cm</b></span>`;
+  if (s > 0) html += hasCore ? `<span>davon ganz hell (scharf): <b>${fmt(coreTop - coreBot)} cm</b></span><span>unscharfer Rand: <b>${fmt((outer - (coreTop - coreBot)) / 2)} cm</b> je Seite</span>`
+                             : `<span>Kein ganz heller Kern – <b>alles verschwommen</b></span>`;
+  $("ro").innerHTML = html;
+  $("hint").textContent = s === 0
+    ? "Die Randstrahlen gehen vom Punkt durch die Ränder des Lochs. Je weiter der Schirm weg ist oder je näher die Lichtquelle am Loch steht, desto größer wird der Fleck."
+    : "Eine echte Flamme ist kein Punkt: Von jeder Stelle der Flamme geht ein eigenes Lichtbündel durchs Loch. Deshalb hat der Fleck einen unscharfen Rand (mehr dazu bei den Schatten).";
+}
+["a", "b", "d", "showRays"].forEach(id => $(id).addEventListener("input", draw));
+$("mPunkt").onclick = () => { mode = "punkt"; $("mPunkt").classList.add("on"); $("mFlamme").classList.remove("on"); draw(); };
+$("mFlamme").onclick = () => { mode = "flamme"; $("mFlamme").classList.add("on"); $("mPunkt").classList.remove("on"); draw(); };
+draw();
+</script>
+<!--uebersicht--><a href="../../../../index.html#klasse-7" id="__uebs_link" aria-label="Zur Übersicht (verlässt die Lernumgebung)" style="position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:calc(env(safe-area-inset-left,0px) + 12px);z-index:2147483000;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;background:#556079;color:#E6EAF2;border:1px solid rgba(255,255,255,.2);font:600 13px/1 Arial,Helvetica,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none">&larr;&nbsp;Übersicht</a>
+<div id="__uebs_box" role="dialog" aria-modal="true" aria-labelledby="__uebs_titel" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483001;background:rgba(10,18,36,.62);align-items:center;justify-content:center;padding:16px;font:18px/1.45 Arial,Helvetica,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none"><div style="background:#fff;color:#111;max-width:440px;width:100%;border-radius:16px;padding:20px 22px;border:4px solid #D97706;box-shadow:0 8px 32px rgba(0,0,0,.45)"><p id="__uebs_titel" style="margin:0 0 8px;font-weight:700;font-size:21px">Achtung: Lernumgebung verlassen?</p><p style="margin:0 0 16px">Wenn du jetzt zur Übersicht gehst, verlässt du diese Lernumgebung. Dein aktueller Stand kann dabei verloren gehen.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" id="__uebs_bleiben" style="min-height:52px;padding:0 20px;font:700 18px Arial,Helvetica,sans-serif;border:3px solid #1B2A4A;border-radius:12px;background:#1B2A4A;color:#fff;touch-action:manipulation">Hier bleiben</button><button type="button" id="__uebs_gehen" style="min-height:52px;padding:0 20px;font:700 18px Arial,Helvetica,sans-serif;border:3px solid #1B2A4A;border-radius:12px;background:#fff;color:#1B2A4A;touch-action:manipulation">Trotzdem zur Übersicht</button></div></div></div>
+<script>(function(){var l=document.getElementById('__uebs_link'),b=document.getElementById('__uebs_box'),s=document.getElementById('__uebs_bleiben'),g=document.getElementById('__uebs_gehen');if(!l||!b)return;function zu(){b.style.display='none';l.focus();}l.addEventListener('click',function(e){e.preventDefault();b.style.display='flex';s.focus();});s.addEventListener('click',zu);g.addEventListener('click',function(){location.href=l.getAttribute('href');});b.addEventListener('pointerdown',function(e){if(e.target===b)zu();});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&b.style.display!=='none')zu();});})();</script><!--/uebersicht-->
+</body>
+</html>
