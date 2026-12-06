@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Besondere Linien im Dreieck</title>
+<style>
+:root{
+  /* Plan: Karoheft (hell) bzw. grüne Tafel (dunkel) als Vollfläche, die Zeichnung steht im Mittelpunkt;
+     Bedienung schwebt in Pillen oben und unten. Tinte Navy, je Seite eine Linienfarbe, Schnittpunkt/Kreis blau. */
+  --paper:#F8FAFD; --grid:rgba(31,56,100,.14); --ink:#1F3864; --soft:#5E6E90;
+  --ui:#FFFFFF; --ui-line:#C9D2E3; --ui-fill:#E9EEF6; --on-ink:#FFFFFF;
+  --c0:#0B8A64; --c1:#A3309B; --c2:#D4490F; --cm:#0A7BCB;
+  --geo-fill:rgba(10,123,203,.13); --geo-line:rgba(31,56,100,.62);
+  --font:Arial,Helvetica,"Helvetica Neue",sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#15332C; --grid:rgba(255,255,255,.08); --ink:#F3F0E4; --soft:#A8BDB3;
+  --ui:#0E2620; --ui-line:#365A4F; --ui-fill:#1F443A; --on-ink:#12302A;
+  --c0:#63E2B6; --c1:#EDA3F3; --c2:#FFA273; --cm:#86CEFF;
+  --geo-fill:rgba(134,206,255,.15); --geo-line:rgba(243,240,228,.62); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#15332C; --grid:rgba(255,255,255,.08); --ink:#F3F0E4; --soft:#A8BDB3;
+  --ui:#0E2620; --ui-line:#365A4F; --ui-fill:#1F443A; --on-ink:#12302A;
+  --c0:#63E2B6; --c1:#EDA3F3; --c2:#FFA273; --cm:#86CEFF;
+  --geo-fill:rgba(134,206,255,.15); --geo-line:rgba(243,240,228,.62); color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+#app{position:relative;height:100%;font-size:clamp(15px,1.05vw,21px);line-height:1.2}
+.bar{position:absolute;left:0;right:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:.5em .6em;padding:.75em max(16px,1.1em);pointer-events:none}
+#top{top:0;justify-content:space-between}
+#dock{bottom:0;justify-content:center}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:.15em;padding:.22em;max-width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none;background:var(--ui);border:1px solid var(--ui-line);border-radius:999px;box-shadow:0 1px 3px rgba(15,30,60,.09)}
+.pill::-webkit-scrollbar{display:none}
+.pill button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-height:2.7em;min-width:2.7em;padding:0 .95em;font:inherit;color:var(--ink);background:none;border:0;border-radius:999px;cursor:pointer;white-space:nowrap}
+.pill button[hidden]{display:none}
+.pill button:focus-visible{outline:3px solid var(--cm);outline-offset:1px}
+.pill button:disabled{opacity:.32;cursor:default}
+.pill button svg{flex:none;width:1.25em;height:1.25em}
+@media (hover:hover){.pill button:not(:disabled):hover{background:var(--ui-fill)}}
+#tabs button{font-weight:700}
+#tabs button[aria-selected="true"]{background:var(--ink);color:var(--on-ink)}
+#shapes svg{width:1.5em;height:1.2em}
+#shapes button[aria-pressed="true"]{background:var(--ui-fill);box-shadow:inset 0 0 0 2px var(--ink)}
+.right{display:flex;flex-wrap:wrap;gap:.5em .6em;pointer-events:none}
+@media (max-width:900px){#shapes .t{display:none}}
+@media (max-width:560px){
+  #app{font-size:14px}
+  .pill button{padding:0 .7em}
+  #tabs{width:100%}
+  #tabs button{flex:1 1 auto;padding:0 .4em}
+  #reset .t{display:none}
+}
+</style>
+<header class="bar" id="top">
+  <div class="pill" id="tabs" role="tablist" aria-label="Linie im Dreieck">
+    <button type="button" role="tab" id="tab-hoehe" data-tab="0" aria-selected="true">Höhe</button>
+    <button type="button" role="tab" id="tab-ms" data-tab="1" aria-selected="false">Mittelsenkrechte</button>
+    <button type="button" role="tab" id="tab-wh" data-tab="2" aria-selected="false">Winkelhalbierende</button>
+  </div>
+  <div class="right">
+    <div class="pill" id="shapes" role="group" aria-label="Dreiecksform">
+      <button type="button" id="shape-spitz" data-shape="spitz" aria-pressed="true" aria-label="spitzwinkliges Dreieck"><svg viewBox="0 0 20 16" aria-hidden="true"><polygon points="1,14.5 19,14.5 12,2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="t">spitzwinklig</span></button>
+      <button type="button" id="shape-recht" data-shape="recht" aria-pressed="false" aria-label="rechtwinkliges Dreieck"><svg viewBox="0 0 20 16" aria-hidden="true"><polygon points="1,14.5 19,14.5 5.5,6.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="t">rechtwinklig</span></button>
+      <button type="button" id="shape-stumpf" data-shape="stumpf" aria-pressed="false" aria-label="stumpfwinkliges Dreieck"><svg viewBox="0 0 20 16" aria-hidden="true"><polygon points="6.5,14.5 19,14.5 1,3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="t">stumpfwinklig</span></button>
+    </div>
+    <div class="pill" id="util">
+      <button type="button" id="theme" aria-label="Hell oder dunkel" title="Hell / Tafel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button type="button" id="fs" aria-label="Vollbild" title="Vollbild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<style>
+#svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;--fs:40px;--wi:5px;--wc:7.5px}
+#svg.dragging{cursor:grabbing}
+#svg .karo{fill:none;stroke:var(--grid);stroke-width:1.6}
+#svg .tri-f{fill:var(--ink);fill-opacity:.05}
+#svg .tri-s{fill:none;stroke:var(--ink);stroke-width:var(--wi);stroke-linejoin:round}
+#svg .grip{fill:var(--ink);fill-opacity:.07}
+#svg .vx{fill:var(--ink)}
+#svg .hl{stroke:var(--k);stroke-width:calc(var(--wc)*1.2);stroke-linecap:round}
+#svg .ln{stroke:var(--k);stroke-width:var(--wc);stroke-linecap:round}
+#svg .ext{stroke:var(--k);stroke-width:calc(var(--wc)*.62);stroke-dasharray:17 14;stroke-linecap:round}
+#svg .ring{fill:none;stroke:var(--k);stroke-width:5}
+#svg .vdot,#svg .mid{fill:var(--k);stroke:var(--paper);stroke-width:3.5}
+#svg .trav{fill:var(--k)}
+#svg .trail{stroke:var(--k);stroke-opacity:.3;stroke-width:calc(var(--wc)*2.6);stroke-linecap:round}
+#svg .tick{stroke:var(--k);stroke-width:calc(var(--wc)*.7);stroke-linecap:round}
+#svg .raf{fill:var(--k);fill-opacity:.15}
+#svg .ra{fill:none;stroke:var(--k);stroke-width:4;stroke-linecap:round}
+#svg .rad{fill:var(--k)}
+#svg .sec{fill:var(--k);fill-opacity:.15}
+#svg .sec.sa{fill-opacity:.24}
+#svg .sec.sb{fill-opacity:.08}
+#svg .arc{fill:none;stroke:var(--k);stroke-width:5;stroke-linecap:round}
+#svg .ray{stroke:var(--k);stroke-width:4;stroke-linecap:round}
+#svg .kreis{fill:none;stroke:var(--cm);stroke-width:var(--wc)}
+#svg .mring{fill:none;stroke:var(--cm);stroke-width:5}
+#svg .mpt{fill:var(--cm);stroke:var(--paper);stroke-width:4}
+#svg .lb{font-family:var(--font);font-size:var(--fs);font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--paper);stroke-width:9px;stroke-linejoin:round}
+#svg .lb.it{font-style:italic;font-weight:400}
+#svg .lb.k{fill:var(--k);font-weight:700}
+#svg .lb.m{fill:var(--cm)}
+#svg .lb .sb{font-size:.64em}
+#svg .geo-b{fill:var(--geo-fill);stroke:var(--geo-line);stroke-width:2.6;stroke-linejoin:round}
+#svg .geo-t{fill:none;stroke:var(--geo-line);stroke-width:1.7}
+#svg .geo-m{stroke:var(--geo-line);stroke-width:3.4}
+#svg .geo-p{fill:none;stroke:var(--geo-line);stroke-width:1.5;opacity:.55}
+#cap{position:absolute;z-index:1;left:50%;top:4em;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none;
+  min-height:calc(clamp(21px,2.4vw,46px)*1.2 + clamp(14px,1.2vw,23px)*1.4);
+  text-shadow:0 0 .3em var(--paper),0 0 .3em var(--paper),0 0 .7em var(--paper),0 0 .7em var(--paper)}
+#cap b{display:block;font-size:clamp(21px,2.4vw,46px);line-height:1.2;text-wrap:balance}
+#cap span{display:block;font-size:clamp(14px,1.2vw,23px);line-height:1.4;color:var(--soft);text-wrap:balance}
+#cap i{font-weight:inherit}
+#cap sub{font-size:.62em}
+#cap.in{animation:capin .35s ease-out}
+@keyframes capin{from{opacity:0;transform:translate(-50%,.4em)}to{opacity:1;transform:translate(-50%,0)}}
+#hint{position:absolute;z-index:1;left:0;right:0;bottom:5em;padding:0 16px .45em;text-align:center;font-size:.86em;color:var(--soft);pointer-events:none;transition:opacity .5s;
+  text-shadow:0 0 .3em var(--paper),0 0 .3em var(--paper),0 0 .7em var(--paper)}
+#hint.gone{opacity:0}
+</style>
+<svg id="svg" role="img" aria-label="Dreieck ABC mit eingezeichneten Linien">
+  <defs><pattern id="karo" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" class="karo"/></pattern></defs>
+  <rect width="100%" height="100%" fill="url(#karo)"/>
+  <g id="scene"></g>
+</svg>
+<div id="cap" aria-live="polite"></div>
+<div id="hint">Ecke ziehen: Form ändern · daneben ziehen: Dreieck drehen</div>
+
+<style>
+#chips button{--k:var(--ink);min-width:2.35em;min-height:2.35em;padding:0;font-size:1.15em;font-weight:700;color:var(--k)}
+#chips button i{font-style:italic}
+#chips button.done{background:var(--k);color:var(--ui)}
+#chips button[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--k)}
+#chips button.done[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--k),inset 0 0 0 5.5px var(--ui)}
+#next{min-width:8.2em;padding:0 1.2em;font-size:1.08em;font-weight:700;background:var(--ink);color:var(--on-ink)}
+#next .ic-rot{display:none}
+#next.rot .ic-rot{display:block}
+#next.rot .ic-next{display:none}
+.tog::before{content:"";flex:none;width:.78em;height:.78em;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor}
+.tog[aria-pressed="true"]{background:var(--ui-fill)}
+.tog[aria-pressed="true"]::before{background:currentColor}
+</style>
+<footer class="bar" id="dock">
+  <div class="pill" id="chips" role="group" aria-label="Seite oder Winkel wählen">
+    <button type="button" id="chip-0" data-i="0" style="--k:var(--c0)" aria-pressed="false"><i>a</i></button>
+    <button type="button" id="chip-1" data-i="1" style="--k:var(--c1)" aria-pressed="false"><i>b</i></button>
+    <button type="button" id="chip-2" data-i="2" style="--k:var(--c2)" aria-pressed="true"><i>c</i></button>
+  </div>
+  <div class="pill" id="steps">
+    <button type="button" id="back" aria-label="Schritt zurück" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" id="next"><span class="t">Weiter</span><svg class="ic-next" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic-rot" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="pill" id="opts">
+    <button type="button" class="tog" id="t-geo" aria-pressed="true">Geodreieck</button>
+    <button type="button" class="tog" id="t-meet" aria-pressed="false">Schnittpunkt</button>
+    <button type="button" class="tog" id="t-circ" aria-pressed="false" hidden><span class="t">Umkreis</span></button>
+    <button type="button" id="reset" aria-label="Zeichnung löschen" title="Zeichnung löschen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t">Neu</span></button>
+  </div>
+</footer>
+
+</div>
+<script>
+(()=>{'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const app=$('#app'), svg=$('#svg'), scene=$('#scene'), capEl=$('#cap'), hintEl=$('#hint');
+const nextBtn=$('#next'), backBtn=$('#back'), geoBtn=$('#t-geo'), meetBtn=$('#t-meet'), circBtn=$('#t-circ');
+const NAME={v:['A','B','C'],s:['a','b','c'],g:['α','β','γ']};
+const TABS=['hoehe','mittelsenkrechte','winkelhalbierende'], FINAL=[4,3,3];
+const DUR=[[0,750,900,850,1100],[0,750,1500,1100],[0,1100,1500,1000]], DUR_TOOL=2900;
+
+/* ---------- Vektoren ---------- */
+const V=(x,y)=>({x,y}), cp=p=>V(p.x,p.y),
+  add=(a,b)=>V(a.x+b.x,a.y+b.y), sub=(a,b)=>V(a.x-b.x,a.y-b.y), mul=(a,k)=>V(a.x*k,a.y*k),
+  dot=(a,b)=>a.x*b.x+a.y*b.y, crs=(a,b)=>a.x*b.y-a.y*b.x, len=a=>Math.hypot(a.x,a.y),
+  unit=a=>{const l=len(a)||1;return V(a.x/l,a.y/l)}, lerp=(a,b,t)=>V(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t),
+  perp=a=>V(-a.y,a.x),
+  rotv=(v,g)=>{const c=Math.cos(g),s=Math.sin(g);return V(v.x*c-v.y*s,v.x*s+v.y*c)},
+  rotp=(p,c,g)=>add(c,rotv(sub(p,c),g));
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, eo=t=>1-Math.pow(1-t,3);
+const back=t=>{const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const f=n=>Math.round(n*10)/10, f2=n=>Math.round(n*100)/100, f4=n=>Math.round(n*1e4)/1e4;
+const seg=(a,k)=>clamp(a-(k-1));
+
+/* ---------- Zustand ---------- */
+const S={tab:0,pts:[],active:[2,2,2],shape:'spitz',geo:true,zoom:1,
+  con:[0,1,2].map(()=>[0,1,2].map(()=>({s:0,a:0,tool:false,tw:null}))),
+  meet:[false,false,false],circ:[false,false,false],meetA:[0,0,0],circA:[0,0,0]};
+let VW=1000,VH=1000,U=1,FS=40,inited=false,bootData={};
+let safe={l:80,r:80,t:200,b:160}, hard={l:34,r:34,t:100,b:100};
+const SHAPES={
+  spitz:[V(-360,250),V(360,250),V(100,-300)],
+  recht:(()=>{const r=370,w=118*Math.PI/180;return [V(-r,210),V(r,210),V(r*Math.cos(w),210-r*Math.sin(w))]})(),
+  stumpf:[V(-230,180),V(250,180),V(-390,-290)]
+};
+
+/* ---------- Geometrie ---------- */
+const tri=(p,i)=>[p[i],p[(i+1)%3],p[(i+2)%3]];
+const cen=p=>V((p[0].x+p[1].x+p[2].x)/3,(p[0].y+p[1].y+p[2].y)/3);
+function foot(P,Q,R){const u=unit(sub(R,Q)),d=dot(sub(P,Q),u);return {F:add(Q,mul(u,d)),t:d/len(sub(R,Q)),u}}
+const footIn=i=>{const [P,Q,R]=tri(S.pts,i),t=foot(P,Q,R).t;return t>=-0.004&&t<=1.004};
+function circum(p){const [A,B,C]=p,d=2*(A.x*(B.y-C.y)+B.x*(C.y-A.y)+C.x*(A.y-B.y)),a=A.x*A.x+A.y*A.y,b=B.x*B.x+B.y*B.y,c=C.x*C.x+C.y*C.y;
+  return V((a*(B.y-C.y)+b*(C.y-A.y)+c*(A.y-B.y))/d,(a*(C.x-B.x)+b*(A.x-C.x)+c*(B.x-A.x))/d)}
+function ortho(p){const u=circum(p);return V(p[0].x+p[1].x+p[2].x-2*u.x,p[0].y+p[1].y+p[2].y-2*u.y)}
+function incircle(p){const a=len(sub(p[1],p[2])),b=len(sub(p[2],p[0])),c=len(sub(p[0],p[1])),s=a+b+c;
+  return {I:V((a*p[0].x+b*p[1].x+c*p[2].x)/s,(a*p[0].y+b*p[1].y+c*p[2].y)/s),r:Math.abs(crs(sub(p[1],p[0]),sub(p[2],p[0])))/s}}
+function snapAngle(p,i){const [P,Q,R]=tri(p,i),G=cen(p);let g=-Math.atan2(R.y-Q.y,R.x-Q.x);
+  if(rotp(P,G,g).y>rotp(Q,G,g).y)g+=Math.PI;
+  while(g>Math.PI)g-=2*Math.PI;while(g<=-Math.PI)g+=2*Math.PI;return g}
+function extras(p){const ex=[],G=cen(p),t=S.tab,near=(q,m)=>len(sub(q,G))<m;
+  if(t===0){for(let i=0;i<3;i++){const [P,Q,R]=tri(p,i),F=foot(P,Q,R).F;if(near(F,900))ex.push(F)}
+    if(S.meet[0]){const H=ortho(p);if(near(H,1100))ex.push(H)}}
+  else if(t===1){for(let i=0;i<3;i++){const [P,Q,R]=tri(p,i),M=lerp(Q,R,.5);let n=perp(unit(sub(R,Q)));if(dot(n,sub(P,M))>0)n=mul(n,-1);ex.push(add(M,mul(n,170)))}
+    if(S.meet[1]){const X=circum(p);if(near(X,1100)){ex.push(X);const r=len(sub(p[0],X));if(S.circ[1]&&r<1300)ex.push(V(X.x-r,X.y),V(X.x+r,X.y),V(X.x,X.y-r),V(X.x,X.y+r))}}}
+  return ex}
+function fit(p,i=-1,z=S.zoom){
+  const G=cen(p),all=p.concat(extras(p));let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const q of all){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
+  const w=Math.max(100,VW-safe.l-safe.r),h=Math.max(100,VH-safe.t-safe.b);
+  const s=Math.min(1/z,w/Math.max(1,x1-x0),h/Math.max(1,y1-y0));
+  const d=V(safe.l+w/2-(G.x+((x0+x1)/2-G.x)*s),safe.t+h/2-(G.y+((y0+y1)/2-G.y)*s));
+  if(i>=0){const Q=p[(i+1)%3],qx=G.x+(Q.x-G.x)*s+d.x,qy=G.y+(Q.y-G.y)*s+d.y;d.x+=Math.round(qx/50)*50-qx;d.y+=Math.round(qy/50)*50-qy}
+  return {s,d};
+}
+const outOfHard=p=>p.some(q=>q.x<hard.l-2||q.x>VW-hard.r+2||q.y<hard.t-2||q.y>VH-hard.b+2);
+function placed(shape,i){let p=shape.map(v=>V(v.x+VW/2,v.y+VH/2));const G=cen(p),g=snapAngle(p,i);p=p.map(v=>rotp(v,G,g));const {s,d}=fit(p,i,1);return {p:p.map(v=>add(add(G,d),mul(sub(v,G),s))),s}}
+
+/* ---------- Animation ---------- */
+const tweens=new Set();let raf=0;
+function tween(dur,step,done){const tw={t0:performance.now(),dur:Math.max(1,dur),step,done};tweens.add(tw);kick();return tw}
+function kick(){if(!raf)raf=requestAnimationFrame(frame)}
+function frame(now){raf=0;
+  for(const tw of [...tweens]){if(!tweens.has(tw))continue;const t=clamp((now-tw.t0)/tw.dur);tw.step(t);if(t>=1){tweens.delete(tw);tw.done&&tw.done()}}
+  draw();if(tweens.size)kick()}
+function run(c,to,dur,done){if(c.tw)tweens.delete(c.tw);const from=c.a;c.tw=tween(dur,t=>{c.a=from+(to-from)*t},()=>{c.tw=null;c.a=to;done&&done()})}
+function settle(c){if(c.tw){tweens.delete(c.tw);c.tw=null}c.a=c.s}
+const vtw=new Map();
+function animV(arr,key,idx,to,dur,delay=0){const k=key+idx,old=vtw.get(k);if(old)tweens.delete(old);const from=arr[idx],total=dur+delay;
+  vtw.set(k,tween(total,t=>{arr[idx]=from+(to-from)*clamp((t*total-delay)/dur)},()=>{arr[idx]=to;vtw.delete(k)}))}
+
+/* ---------- Ansicht: drehen, einpassen, Form wechseln ---------- */
+let viewTw=null;
+function stopView(){if(viewTw){tweens.delete(viewTw);viewTw=null}}
+function finishView(){if(viewTw){const tw=viewTw;tw.step(1);tweens.delete(tw);viewTw=null}}
+function rigid(g,s,d,dur){stopView();const p0=S.pts.map(cp),G0=cen(p0),z0=S.zoom;
+  if(Math.abs(g)<1e-4&&Math.abs(s-1)<1e-3&&len(d)<.5){kick();return}
+  viewTw=tween(dur,t=>{const e=eio(t),c=add(G0,mul(d,e)),k=1+(s-1)*e;S.zoom=z0*k;S.pts=p0.map(p=>add(c,mul(rotv(sub(p,G0),g*e),k)))},()=>{viewTw=null})}
+function refit(dur=700){finishView();const {s,d}=fit(S.pts);rigid(0,s,d,dur)}
+function rotateTo(i,dur=1150){finishView();const p0=S.pts,G0=cen(p0),g=snapAngle(p0,i),p1=p0.map(p=>rotp(p,G0,g)),{s,d}=fit(p1,i);
+  rigid(g,s,d,dur*(.45+.55*Math.min(1,Math.abs(g)/2)))}
+function settleView(){const p0=S.pts,G0=cen(p0);let g=0;
+  for(let i=0;i<3;i++){const [,Q,R]=tri(p0,i);let th=Math.atan2(R.y-Q.y,R.x-Q.x);th=((th+Math.PI/2)%Math.PI+Math.PI)%Math.PI-Math.PI/2;if(Math.abs(th)<.07){g=-th;break}}
+  const p1=p0.map(p=>rotp(p,G0,g));let s=1,d=V(0,0);if(outOfHard(p1))({s,d}=fit(p1));
+  rigid(g,s,d,420)}
+function morphTo(target,dur=900){finishView();const p0=S.pts.map(cp);
+  viewTw=tween(dur,t=>{const e=eio(t);S.pts=p0.map((p,k)=>lerp(p,target[k],e))},()=>{viewTw=null})}
+
+/* ---------- Schritte ---------- */
+const cur=()=>{const t=S.tab,i=S.active[t];return {t,i,c:S.con[t][i]}};
+const allDone=t=>S.con[t].every(c=>c.s===FINAL[t]);
+function nextAction(){const {t,i,c}=cur();if(c.s<FINAL[t])return {type:'step'};
+  for(let k=1;k<3;k++){const j=(i+k)%3;if(S.con[t][j].s<FINAL[t])return {type:'rotate',j}}return {type:'none'}}
+function backAction(){const {t,i,c}=cur();if(c.s>0)return {type:'step'};
+  for(let k=1;k<3;k++){const j=(i+3-k)%3;if(S.con[t][j].s>0)return {type:'rotate',j}}return {type:'none'}}
+function select(j){S.active[S.tab]=j;rotateTo(j);ui()}
+function fwd(){const {t,i,c}=cur();settle(c);hintEl.classList.add('gone');
+  if(c.s<FINAL[t]){let from=c.s,to=c.s+1;if(t===0&&from===2&&footIn(i)){from=3;to=4}
+    c.tool=S.geo&&t<2&&to===FINAL[t];c.s=to;c.a=from;run(c,to,c.tool?DUR_TOOL:DUR[t][to]);ui()}
+  else{const n=nextAction();if(n.type==='rotate')select(n.j)}}
+function bwd(){const {t,i,c}=cur();settle(c);
+  if(c.s>0){if(S.meet[t]){dropMeet(t);refit()}const to=c.s-1;let end=to;if(t===0&&c.s===4&&footIn(i))end=2;
+    c.tool=false;c.s=end;run(c,to,280,()=>{c.a=end});ui()}
+  else{const b=backAction();if(b.type==='rotate')select(b.j)}}
+function completeAll(t){let need=false;S.con[t].forEach(c=>{settle(c);if(c.s<FINAL[t]){need=true;c.tool=false;c.s=FINAL[t];run(c,FINAL[t],900)}});return need}
+function dropMeet(t){S.meet[t]=false;S.circ[t]=false;['m','c'].forEach(k=>{const o=vtw.get(k+t);if(o){tweens.delete(o);vtw.delete(k+t)}});S.meetA[t]=0;S.circA[t]=0}
+function toggleMeet(){const t=S.tab;if(S.meet[t])dropMeet(t);else{const need=completeAll(t);S.meet[t]=true;animV(S.meetA,'m',t,1,1000,need?950:0)}refit();ui();kick()}
+function toggleCirc(){const t=S.tab;
+  if(S.circ[t]){S.circ[t]=false;animV(S.circA,'c',t,0,300)}
+  else{let delay=0;if(!S.meet[t]){const need=completeAll(t);S.meet[t]=true;animV(S.meetA,'m',t,1,1000,need?950:0);delay=(need?950:0)+800}
+    S.circ[t]=true;animV(S.circA,'c',t,1,1700,delay)}
+  refit();ui();kick()}
+function reset(){const t=S.tab;dropMeet(t);S.con[t].forEach(c=>{settle(c);c.s=0;c.a=0;c.tool=false});S.active[t]=2;rotateTo(2);ui();kick()}
+function setTab(k,quiet){if(k===S.tab&&!quiet)return;S.tab=k;ui();measure();rotateTo(S.active[k],800);kick();
+  if(!quiet){try{location.hash=TABS[k]}catch(e){}}}
+function setShape(name){S.shape=name;finishView();const pl=placed(SHAPES[name],S.active[S.tab]);S.zoom=pl.s;morphTo(pl.p);ui()}
+
+/* ---------- Zeichnen ---------- */
+const P2=p=>f(p.x)+' '+f(p.y);
+const line=(a,b,cls,x='')=>`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" class="${cls}" ${x}/>`;
+const circ=(c,r,cls,x='')=>`<circle cx="${f(c.x)}" cy="${f(c.y)}" r="${f(Math.max(0,r))}" class="${cls}" ${x}/>`;
+const text=(p,html,cls,op=1,i=-1)=>`<text x="${f(p.x)}" y="${f(p.y)}" class="lb ${cls}"${i>=0?` style="--k:var(--c${i})"`:''}${op<1?` opacity="${f2(op)}"`:''}>${html}</text>`;
+const sb=(a,b)=>`${a}<tspan class="sb" dy="${f(FS*.27)}">${b}</tspan>`;
+const kst=i=>`style="--k:var(--c${i})"`;
+function rightAngle(F,d1,d2,op,r=40){const a=add(F,mul(d1,r)),b=add(F,mul(d2,r)),sw=crs(d1,d2)>0?1:0,m=add(F,mul(unit(add(d1,d2)),r*.52));
+  return `<g opacity="${f2(op)}"><path d="M${P2(F)}L${P2(a)}A${r} ${r} 0 0 ${sw} ${P2(b)}Z" class="raf"/><path d="M${P2(a)}A${r} ${r} 0 0 ${sw} ${P2(b)}" class="ra"/>${circ(m,4.4,'rad')}</g>`}
+function sector(P,d0,g,r,sg){const a=add(P,mul(d0,r)),b=add(P,mul(rotv(d0,sg*g),r));return `M${P2(P)}L${P2(a)}A${f(r)} ${f(r)} 0 0 ${sg>0?1:0} ${P2(b)}Z`}
+function arcP(P,d0,g,r,sg){const a=add(P,mul(d0,r)),b=add(P,mul(rotv(d0,sg*g),r));return `M${P2(a)}A${f(r)} ${f(r)} 0 0 ${sg>0?1:0} ${P2(b)}`}
+/* Geodreieck: lange Kante entlang e1 (Mitte = O), Mittellinie entlang e2 */
+function geo(O,e1,e2,L,op){
+  let s=`<g transform="matrix(${f4(e1.x)} ${f4(e1.y)} ${f4(e2.x)} ${f4(e2.y)} ${f(O.x)} ${f(O.y)})" opacity="${f2(op)}">`;
+  s+=`<path d="M${f(-L)} 0L${f(L)} 0L0 ${f(L)}Z" class="geo-b"/>`;
+  let d='';const n=16,st=L/n;for(let k=-n+1;k<n;k++)d+=`M${f(k*st)} 0v${k%2?13:24}`;
+  s+=`<path d="${d}" class="geo-t"/><path d="M0 0V${f(L)}" class="geo-m"/>`;
+  const r=L*.6;s+=`<path d="M${f(-r)} 0A${f(r)} ${f(r)} 0 0 0 ${f(r)} 0M${f(-(L-64))} 64H${f(L-64)}M${f(-(L-128))} 128H${f(L-128)}" class="geo-p"/>`;
+  return s+'</g>'}
+/* Zeitplan des letzten Schritts: Geodreieck anlegen, Linie ziehen, Geodreieck weg */
+function plan(q,tool){
+  if(tool)return {gs:eio(clamp(q/.42)),qd:eio(clamp((q-.48)/.34)),qo:clamp((q-.86)/.14),gop:Math.min(clamp(q/.07),1-clamp((q-.86)/.14))};
+  return {gs:1,qd:eio(clamp(q/.72)),qo:clamp((q-.72)/.28),gop:0}}
+
+function drawH(i,c){
+  const [P,Q,R]=tri(S.pts,i),ft=foot(P,Q,R),F=ft.F,inside=ft.t>=-0.004&&ft.t<=1.004;
+  const a=c.a,s1=eio(seg(a,1)),s2=seg(a,2),s3=eio(seg(a,3)),q=seg(a,4);
+  let l=line(Q,lerp(Q,R,s1),'hl'),o='',tx='',g='';
+  if(s2>0){if(s2<1)o+=circ(P,14+70*eo(s2),'ring',`opacity="${f2(1-s2)}"`);o+=circ(P,12.5*back(clamp(s2*1.6)),'vdot')}
+  const E=ft.t<0?Q:R;
+  if(!inside&&s3>0){const X=add(F,mul(unit(sub(F,E)),70));l+=line(E,lerp(E,X,s3),'ext')}
+  if(q>0){
+    const d1=unit(sub(P,F)),tgt=inside?(len(sub(F,Q))>len(sub(F,R))?Q:R):E,d2=unit(sub(tgt,F)),pl=plan(q,c.tool);
+    l+=line(F,lerp(F,P,pl.qd),'ln');
+    if(pl.qo>0){l+=rightAngle(F,d1,d2,pl.qo,Math.min(40,len(sub(P,F))*.45));tx+=text(add(lerp(F,P,.24),mul(d2,-38)),sb('h',NAME.s[i]),'it k',pl.qo,i)}
+    if(pl.gop>0)g=geo(add(F,mul(d2,(1-pl.gs)*260)),d1,d2,Math.max(340,len(sub(P,F))*1.12),pl.gop);
+  }
+  return {l:`<g ${kst(i)}>${l}</g>`,o:`<g ${kst(i)}>${o}</g>`,t:tx,g};
+}
+function drawM(i,c){
+  const [P,Q,R]=tri(S.pts,i),M=lerp(Q,R,.5),u=unit(sub(R,Q));let n=perp(u);if(dot(n,sub(P,M))<0)n=mul(n,-1);
+  const a=c.a,s1=eio(seg(a,1)),s2=seg(a,2),q=seg(a,3);
+  let l=line(Q,lerp(Q,R,s1),'hl'),o='',tx='',g='';
+  if(s2>0){
+    const e=eio(clamp(s2/.66)),pop=clamp((s2-.66)/.34),a1=lerp(Q,M,e),a2=lerp(R,M,e);
+    if(pop<1){l+=`<g opacity="${f2(1-pop)}">${line(Q,a1,'trail')}${line(R,a2,'trail')}</g>`;o+=`<g opacity="${f2(1-pop)}">${circ(a1,10,'trav')}${circ(a2,10,'trav')}</g>`}
+    if(pop>0){o+=circ(M,11.5*back(pop),'mid');const tk=X=>line(add(X,mul(n,15)),add(X,mul(n,-15)),'tick',`opacity="${f2(pop)}"`);l+=tk(lerp(Q,M,.5))+tk(lerp(M,R,.5))}
+  }
+  if(q>0){
+    const d=dot(sub(circum(S.pts),M),n),t1=clamp(Math.max(300,d+130),0,1600),t2=clamp(Math.max(190,-d+130),0,1600),pl=plan(q,c.tool);
+    l+=line(M,add(M,mul(n,t1*pl.qd)),'ln')+line(M,add(M,mul(n,-t2*pl.qd)),'ln');
+    if(pl.qo>0){l+=rightAngle(M,n,u,pl.qo);tx+=text(add(add(M,mul(n,-128)),mul(u,42)),sb('m',NAME.s[i]),'it k',pl.qo,i)}
+    if(pl.gop>0)g=geo(add(M,mul(u,(1-pl.gs)*260)),n,u,clamp(Math.max(t1,t2)*.95,340,470),pl.gop);
+  }
+  return {l:`<g ${kst(i)}>${l}</g>`,o:`<g ${kst(i)}>${o}</g>`,t:tx,g};
+}
+function drawW(i,c){
+  const [P,Q,R]=tri(S.pts,i),lq=len(sub(Q,P)),lr=len(sub(R,P)),dq=unit(sub(Q,P)),dr=unit(sub(R,P));
+  const th=Math.acos(clamp(dot(dq,dr),-1,1)),sg=crs(dq,dr)>0?1:-1,b=unit(add(dq,dr)),r0=clamp(.34*Math.min(lq,lr),70,125);
+  const a=c.a,s1=eio(seg(a,1)),s2=seg(a,2),q=seg(a,3);
+  let u=`<path d="${sector(P,dq,th*s1,r0,sg)}" class="sec"/>`,l=`<path d="${arcP(P,dq,th*s1,r0,sg)}" class="arc"/>`,tx='';
+  const gop=clamp(seg(a,1)*2.5-1.5)*(1-clamp(s2*4));
+  if(gop>0)tx+=text(add(P,mul(b,th>.75?r0*.58:r0+38)),NAME.g[i],'k',gop,i);
+  if(s2>0){
+    const e=eio(clamp(s2/.66)),pop=clamp((s2-.66)/.34),h=th/2*e,RL=r0+32;
+    u+=`<path d="${sector(P,dq,h,r0,sg)}" class="sec sa"/><path d="${sector(P,dr,h,r0,-sg)}" class="sec sb"/>`;
+    l+=line(P,add(P,mul(rotv(dq,sg*h),RL)),'ray')+line(P,add(P,mul(rotv(dr,-sg*h),RL)),'ray');
+    if(pop>0){const mk=d=>line(add(P,mul(d,r0-12)),add(P,mul(d,r0+12)),'tick',`opacity="${f2(pop)}"`);l+=mk(rotv(dq,sg*th/4))+mk(rotv(dr,-sg*th/4))}
+  }
+  if(q>0){
+    const Wp=lerp(Q,R,lq/(lq+lr)),L=len(sub(Wp,P)),qd=eio(clamp(q/.74)),qo=clamp((q-.74)/.26);
+    l+=line(P,lerp(P,Wp,qd),'ln');
+    if(qo>0)tx+=text(add(lerp(P,Wp,clamp(Math.max(.42,(r0+80)/L),0,.86)),mul(perp(b),36)),sb('w',NAME.g[i]),'it k',qo,i);
+  }
+  return {u:`<g ${kst(i)}>${u}</g>`,l:`<g ${kst(i)}>${l}</g>`,t:tx};
+}
+function drawMeet(t){
+  const mA=S.meetA[t],cA=S.circA[t],p=S.pts;if(mA<=0||!S.meet[t])return {l:'',o:'',t:''};
+  let X,lab,l='',o='',r=0;
+  if(t===0){X=ortho(p);lab='H';const e=eio(clamp(mA/.6));
+    for(let i=0;i<3;i++){const [P,Q,R]=tri(p,i),F=foot(P,Q,R).F,d=sub(P,F),tH=dot(sub(X,F),d)/dot(d,d);
+      if(tH>1.01)l+=`<g ${kst(i)}>${line(P,lerp(P,X,e),'ext')}</g>`;else if(tH<-.01)l+=`<g ${kst(i)}>${line(F,lerp(F,X,e),'ext')}</g>`}}
+  else if(t===1){X=circum(p);lab='M';r=len(sub(p[0],X))}
+  else{const ic=incircle(p);X=ic.I;lab='W';r=ic.r}
+  if(cA>0&&r>0){const e=eio(cA);l+=`<circle cx="${f(X.x)}" cy="${f(X.y)}" r="${f(r)}" class="kreis"${e<1?` pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${f4(1-e)}"`:''} transform="rotate(-90 ${f(X.x)} ${f(X.y)})"/>`}
+  const pop=clamp((mA-.55)/.45);
+  if(pop>0){if(pop<1)o+=circ(X,14+60*eo(pop),'mring',`opacity="${f2(1-pop)}"`);o+=circ(X,11.5*back(pop),'mpt')}
+  return {l,o,t:pop>0?text(add(X,V(32,-32)),lab,'m',pop):''};
+}
+function draw(){
+  if(!inited)return;
+  const t=S.tab,p=S.pts,act=S.active[t],poly=p.map(P2).join(' ');
+  let under='',lines='',over='',labels='',tool='';
+  for(const i of [0,1,2].filter(k=>k!==act).concat(act)){const c=S.con[t][i];if(c.a<=0)continue;
+    const r=(t===0?drawH:t===1?drawM:drawW)(i,c);under+=r.u||'';lines+=r.l||'';over+=r.o||'';labels+=r.t||'';tool+=r.g||''}
+  const m=drawMeet(t);
+  let h=`<polygon points="${poly}" class="tri-f"/>${under}<polygon points="${poly}" class="tri-s"/>${lines}${m.l}`;
+  for(let i=0;i<3;i++)h+=circ(p[i],30,'grip')+circ(p[i],8.5,'vx');
+  h+=over+m.o;
+  for(let i=0;i<3;i++){
+    const [P,Q,R]=tri(p,i),out=rotv(unit(mul(add(unit(sub(Q,P)),unit(sub(R,P))),-1)),-.5);
+    h+=text(add(P,mul(out,56)),NAME.v[i],'');
+    const u=unit(sub(R,Q));let n=perp(u);if(dot(n,sub(P,Q))>0)n=mul(n,-1);
+    const on=t<2&&S.con[t][i].a>.5;
+    h+=text(add(lerp(Q,R,t===1?.27:.5),mul(n,44)),NAME.s[i],'it'+(on?' k':''),1,on?i:-1);
+  }
+  scene.innerHTML=h+labels+m.t+tool;
+  caption(false);
+}
+
+/* ---------- Text ---------- */
+const cap=(a,b)=>`<b>${a}</b>`+(b?`<span>${b}</span>`:'');
+function captionData(){
+  const {t,i,c}=cur(),s=c.s,v=NAME.v[i],sd=`<i>${NAME.s[i]}</i>`,g=NAME.g[i];
+  if(S.meet[t]&&allDone(t)){
+    if(S.circ[t])return {k:'c'+t,h:t===1?cap('Umkreis','<i>M</i> ist von allen drei Ecken gleich weit entfernt.'):cap('Inkreis','<i>W</i> ist von allen drei Seiten gleich weit entfernt.')};
+    if(t===0)return {k:'m0',h:cap('Höhenschnittpunkt <i>H</i>',[0,1,2].every(footIn)?'Alle drei Höhen treffen sich in einem Punkt.':'Verlängert treffen sich alle drei Höhen in einem Punkt.')};
+    if(t===1)return {k:'m1',h:cap('Schnittpunkt <i>M</i>','Alle drei Mittelsenkrechten treffen sich in einem Punkt.')};
+    return {k:'m2',h:cap('Schnittpunkt <i>W</i>','Alle drei Winkelhalbierenden treffen sich in einem Punkt.')};
+  }
+  const k=`${t}-${i}-${s}`;
+  if(s===0)return {k,h:''};
+  if(t===0){
+    const [P,Q,R]=tri(S.pts,i),ft=foot(P,Q,R),inside=ft.t>=-0.004&&ft.t<=1.004;
+    if(s===1)return {k,h:cap(`Grundseite ${sd}`)};
+    if(s===2)return {k,h:cap(`gegenüberliegende Ecke ${v}`)};
+    if(s===3)return {k,h:cap(inside?`Grundseite ${sd}`:'Grundseite verlängern')};
+    let sub2=`senkrecht zur Grundseite ${sd}, durch die Ecke ${v}`;
+    if(len(sub(ft.F,Q))<3)sub2=`liegt hier genau auf der Seite <i>${NAME.s[(i+2)%3]}</i>`;
+    else if(len(sub(ft.F,R))<3)sub2=`liegt hier genau auf der Seite <i>${NAME.s[(i+1)%3]}</i>`;
+    else if(!inside)sub2='senkrecht zur verlängerten Grundseite, außerhalb des Dreiecks';
+    return {k,h:cap(`Höhe <i>h<sub>${NAME.s[i]}</sub></i>`,sub2)};
+  }
+  if(t===1){
+    if(s===1)return {k,h:cap(`Seite ${sd}`)};
+    if(s===2)return {k,h:cap('Mitte der Seite')};
+    return {k,h:cap(`Mittelsenkrechte <i>m<sub>${NAME.s[i]}</sub></i>`,`senkrecht zur Seite ${sd}, durch ihre Mitte`)};
+  }
+  const [P,Q,R]=tri(S.pts,i),deg=Math.round(Math.acos(clamp(dot(unit(sub(Q,P)),unit(sub(R,P))),-1,1))*180/Math.PI),half=(deg%2?(deg/2).toFixed(1):String(deg/2)).replace('.',',');
+  if(s===1)return {k,h:cap(`Winkel ${g} = ${deg}°`)};
+  if(s===2)return {k,h:cap(`halbieren: ${half}° + ${half}°`)};
+  return {k,h:cap(`Winkelhalbierende <i>w<sub>${g}</sub></i>`,`teilt den Winkel ${g} in zwei gleich große Winkel`)};
+}
+let capKey=null,capHtml=null;
+function caption(){const d=captionData();if(d.h===capHtml&&d.k===capKey)return;
+  if(d.h!==capHtml){capHtml=d.h;capEl.innerHTML=d.h}
+  if(d.k!==capKey){capKey=d.k;capEl.classList.remove('in');void capEl.offsetWidth;capEl.classList.add('in')}}
+function ui(){
+  const t=S.tab;
+  $$('#tabs button').forEach((b,k)=>b.setAttribute('aria-selected',k===t));
+  $$('#chips button').forEach((b,j)=>{const done=S.con[t][j].s===FINAL[t];
+    b.innerHTML=t===2?NAME.g[j]:`<i>${NAME.s[j]}</i>`;b.classList.toggle('done',done);b.setAttribute('aria-pressed',j===S.active[t]);
+    b.setAttribute('aria-label',(t===2?'Winkel '+NAME.g[j]:'Seite '+NAME.s[j])+(done?', fertig':''))});
+  const n=nextAction(),bk=backAction();
+  nextBtn.disabled=n.type==='none';nextBtn.classList.toggle('rot',n.type==='rotate');$('.t',nextBtn).textContent=n.type==='rotate'?'Drehen':'Weiter';
+  backBtn.disabled=bk.type==='none';
+  geoBtn.hidden=t===2;geoBtn.setAttribute('aria-pressed',S.geo);
+  meetBtn.setAttribute('aria-pressed',S.meet[t]);
+  circBtn.hidden=t===0;circBtn.setAttribute('aria-pressed',S.circ[t]);$('.t',circBtn).textContent=t===2?'Inkreis':'Umkreis';
+  $$('#shapes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.shape===S.shape));
+  caption();
+}
+
+/* ---------- Größe ---------- */
+function measure(){
+  const r=app.getBoundingClientRect();if(r.width<40||r.height<40)return false;
+  U=Math.min(r.width,r.height)/1000;VW=r.width/U;VH=r.height/U;
+  svg.setAttribute('viewBox',`0 0 ${f(VW)} ${f(VH)}`);
+  const top=$('#top').offsetHeight,dock=$('#dock').offsetHeight;
+  capEl.style.top=top+'px';hintEl.style.bottom=dock+'px';
+  hard={l:34,r:34,t:top/U+24,b:dock/U+24};
+  safe={l:84,r:84,t:(top+capEl.offsetHeight)/U+58,b:(dock+hintEl.offsetHeight)/U+64};
+  FS=Math.max(40,16/U);
+  svg.style.setProperty('--fs',f(FS)+'px');svg.style.setProperty('--wi',f(Math.max(5,2/U))+'px');svg.style.setProperty('--wc',f(Math.max(7.5,2.8/U))+'px');
+  return true;
+}
+function onResize(){
+  const ow=VW,oh=VH;if(!measure())return;
+  if(!inited){init();return}
+  stopView();const dx=(VW-ow)/2,dy=(VH-oh)/2;S.pts=S.pts.map(p=>V(p.x+dx,p.y+dy));
+  const {s,d}=fit(S.pts);if(Math.abs(s-1)>1e-3||outOfHard(S.pts)){const G=cen(S.pts);S.pts=S.pts.map(p=>add(add(G,d),mul(sub(p,G),s)));S.zoom*=s}
+  kick();
+}
+function init(){
+  inited=true;const d=bootData||{};
+  try{
+    if(Number.isInteger(d.tab)&&d.tab>=0&&d.tab<3)S.tab=d.tab;
+    if(Array.isArray(d.active)&&d.active.length===3)S.active=d.active.map(x=>clamp(x|0,0,2));
+    if(Array.isArray(d.st))d.st.forEach((row,t)=>row.forEach((s,i)=>{const c=S.con[t]&&S.con[t][i];if(c){c.s=clamp(s|0,0,FINAL[t]);c.a=c.s}}));
+    if(typeof d.geo==='boolean')S.geo=d.geo;
+    if(Array.isArray(d.meet))d.meet.forEach((m,t)=>{if(m&&allDone(t)){S.meet[t]=true;S.meetA[t]=1;if(d.circ&&d.circ[t]&&t>0){S.circ[t]=true;S.circA[t]=1}}});
+    if(d.shape===null||SHAPES[d.shape])S.shape=d.shape;
+  }catch(e){}
+  const h=TABS.indexOf((location.hash||'').slice(1));if(h>=0)S.tab=h;
+  ui();measure();
+  let ok=false;
+  try{if(Array.isArray(d.pts)&&d.pts.length===3){const p=d.pts.map(q=>V(q[0]+VW/2,q[1]+VH/2));
+    if(p.every(q=>isFinite(q.x)&&isFinite(q.y))&&Math.abs(crs(sub(p[1],p[0]),sub(p[2],p[0])))>8000){S.pts=p;ok=true;
+      const {s,d:dd}=fit(p,-1,1);if(s<1||outOfHard(p)){const G=cen(p);S.pts=p.map(q=>add(add(G,dd),mul(sub(q,G),Math.min(1,s))))}}}}catch(e){}
+  if(!ok){const pl=placed(SHAPES[S.shape]||SHAPES.spitz,S.active[S.tab]);S.pts=pl.p;S.zoom=pl.s}
+  draw();
+}
+
+/* ---------- Eingaben ---------- */
+let drag=null;
+const toL=ev=>{const r=svg.getBoundingClientRect();return V((ev.clientX-r.left)/U,(ev.clientY-r.top)/U)};
+function valid(k,np){
+  const o1=S.pts[(k+1)%3],o2=S.pts[(k+2)%3],old=S.pts[k];
+  if(len(sub(np,o1))<120||len(sub(np,o2))<120)return false;
+  const cz=crs(sub(o2,o1),sub(np,o1)),cz0=crs(sub(o2,o1),sub(old,o1));
+  return cz*cz0>0&&Math.abs(cz)/len(sub(o2,o1))>=80;
+}
+svg.addEventListener('pointerdown',ev=>{
+  if(ev.button||drag||!inited)return;
+  const p=toL(ev);hintEl.classList.add('gone');stopView();
+  let best=-1,bd=Math.max(66,30/U);S.pts.forEach((v,k)=>{const d=len(sub(v,p));if(d<bd){bd=d;best=k}});
+  if(best>=0)drag={type:'v',k:best,off:sub(S.pts[best],p),id:ev.pointerId};
+  else{const G=cen(S.pts);drag={type:'r',G,a0:Math.atan2(p.y-G.y,p.x-G.x),p0:S.pts.map(cp),id:ev.pointerId}}
+  try{svg.setPointerCapture(ev.pointerId)}catch(e){}
+  svg.classList.add('dragging');ev.preventDefault();
+});
+svg.addEventListener('pointermove',ev=>{
+  if(!drag||ev.pointerId!==drag.id)return;const p=toL(ev);
+  if(drag.type==='v'){const np=V(clamp(p.x+drag.off.x,hard.l,VW-hard.r),clamp(p.y+drag.off.y,hard.t,VH-hard.b));
+    if(valid(drag.k,np)){S.pts[drag.k]=np;if(S.shape!==null){S.shape=null;ui()}}}
+  else{if(len(sub(p,drag.G))<24)return;const g=Math.atan2(p.y-drag.G.y,p.x-drag.G.x)-drag.a0;S.pts=drag.p0.map(v=>rotp(v,drag.G,g))}
+  kick();
+});
+const endDrag=ev=>{if(!drag||ev.pointerId!==drag.id)return;const d=drag;drag=null;svg.classList.remove('dragging');if(d.type==='r')settleView();else kick()};
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(+b.dataset.tab)});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(+b.dataset.i)});
+$('#shapes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setShape(b.dataset.shape)});
+nextBtn.addEventListener('click',fwd);backBtn.addEventListener('click',bwd);
+geoBtn.addEventListener('click',()=>{S.geo=!S.geo;ui()});
+meetBtn.addEventListener('click',toggleMeet);circBtn.addEventListener('click',toggleCirc);
+$('#reset').addEventListener('click',reset);
+$('#theme').addEventListener('click',()=>{const r=document.documentElement,now=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=now==='dark'?'light':'dark'});
+const fsBtn=$('#fs');if(!document.fullscreenEnabled)fsBtn.hidden=true;
+fsBtn.addEventListener('click',()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}});
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;const onBtn=document.activeElement&&document.activeElement.tagName==='BUTTON';
+  if(e.key==='ArrowRight'||e.key==='PageDown'||(!onBtn&&(e.key===' '||e.key==='Enter'))){e.preventDefault();if(!nextBtn.disabled)fwd()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();if(!backBtn.disabled)bwd()}
+  else if(e.key==='1'||e.key==='2'||e.key==='3')setTab(+e.key-1);
+});
+window.addEventListener('hashchange',()=>{const h=TABS.indexOf((location.hash||'').slice(1));if(h>=0&&h!==S.tab)setTab(h,true)});
+
+/* ---------- Start ---------- */
+function start(data){bootData=data||{};
+  if(window.ResizeObserver)new ResizeObserver(onResize).observe(app);else window.addEventListener('resize',onResize);
+  onResize();}
+const hot=window.claude&&window.claude.hot;
+try{if(hot&&hot.snapshot)hot.snapshot(()=>({tab:S.tab,active:S.active,st:S.con.map(r=>r.map(c=>c.s)),geo:S.geo,meet:S.meet,circ:S.circ,shape:S.shape,pts:S.pts.map(p=>[f(p.x-VW/2),f(p.y-VH/2)])}))}catch(e){}
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+})();
+</script>
+<!--uebersicht--><a href="../../../../../index.html#mathematik" id="__uebs_link" aria-label="Zur Übersicht (verlässt die Lernumgebung)" style="position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:calc(env(safe-area-inset-left,0px) + 12px);z-index:2147483000;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;background:#556079;color:#E6EAF2;border:1px solid rgba(255,255,255,.2);font:600 13px/1 Arial,Helvetica,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none">&larr;&nbsp;Übersicht</a>
+<div id="__uebs_box" role="dialog" aria-modal="true" aria-labelledby="__uebs_titel" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483001;background:rgba(10,18,36,.62);align-items:center;justify-content:center;padding:16px;font:18px/1.45 Arial,Helvetica,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none"><div style="background:#fff;color:#111;max-width:440px;width:100%;border-radius:16px;padding:20px 22px;border:4px solid #D97706;box-shadow:0 8px 32px rgba(0,0,0,.45)"><p id="__uebs_titel" style="margin:0 0 8px;font-weight:700;font-size:21px">Achtung: Lernumgebung verlassen?</p><p style="margin:0 0 16px">Wenn du jetzt zur Übersicht gehst, verlässt du diese Lernumgebung. Dein aktueller Stand kann dabei verloren gehen.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" id="__uebs_bleiben" style="min-height:52px;padding:0 20px;font:700 18px Arial,Helvetica,sans-serif;border:3px solid #1B2A4A;border-radius:12px;background:#1B2A4A;color:#fff;touch-action:manipulation">Hier bleiben</button><button type="button" id="__uebs_gehen" style="min-height:52px;padding:0 20px;font:700 18px Arial,Helvetica,sans-serif;border:3px solid #1B2A4A;border-radius:12px;background:#fff;color:#1B2A4A;touch-action:manipulation">Trotzdem zur Übersicht</button></div></div></div>
+<script>(function(){var l=document.getElementById('__uebs_link'),b=document.getElementById('__uebs_box'),s=document.getElementById('__uebs_bleiben'),g=document.getElementById('__uebs_gehen');if(!l||!b)return;function zu(){b.style.display='none';l.focus();}l.addEventListener('click',function(e){e.preventDefault();b.style.display='flex';s.focus();});s.addEventListener('click',zu);g.addEventListener('click',function(){location.href=l.getAttribute('href');});b.addEventListener('pointerdown',function(e){if(e.target===b)zu();});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&b.style.display!=='none')zu();});})();</script><!--/uebersicht-->
+</body>
+</html>

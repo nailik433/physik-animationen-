@@ -154,6 +154,26 @@ window.PHYSIK = {
       datei: 'animationen/mathematik/klasse-7/geometrie/winkel-messen-zeichnen/index.html',
       icon: '📐',
       tags: ['Winkel', 'Geodreieck', 'messen', 'zeichnen', 'Geometrie']
+    },
+    {
+      fach: 'Mathematik',
+      klasse: 7,
+      thema: 'Geometrie',
+      titel: 'Besondere Linien im Dreieck',
+      beschreibung: 'Mittelsenkrechten, Winkelhalbierenden, Höhen und Seitenhalbierenden im Dreieck erkunden, Eckpunkte verschieben und die Schnittpunkte beobachten.',
+      datei: 'animationen/mathematik/klasse-7/geometrie/besondere-linien-im-dreieck/index.html',
+      icon: '📐',
+      tags: ['Dreieck', 'Mittelsenkrechte', 'Winkelhalbierende', 'Höhe', 'Seitenhalbierende', 'Umkreis', 'Inkreis', 'Schwerpunkt']
+    },
+    {
+      fach: 'Mathematik',
+      klasse: 7,
+      thema: 'Geometrie',
+      titel: 'Satz des Thales',
+      beschreibung: 'Punkt auf dem Halbkreis über dem Durchmesser verschieben: Der Winkel an der Spitze bleibt immer 90°.',
+      datei: 'animationen/mathematik/klasse-7/geometrie/satz-des-thales/index.html',
+      icon: '⭕',
+      tags: ['Thales', 'Halbkreis', 'rechter Winkel', 'Kreis', 'Geometrie']
     }
   ]
 };
