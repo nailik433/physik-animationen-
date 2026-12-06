@@ -38,6 +38,8 @@ Reines HTML/CSS/JavaScript – kein Build, keine Installation, keine Internetver
 | Klasse | Thema | Animation |
 |---|---|---|
 | 7 | Geometrie | Winkel messen und zeichnen |
+| 7 | Geometrie | Besondere Linien im Dreieck |
+| 7 | Geometrie | Satz des Thales |
 
 Die Klassenzuordnung steht in `daten/animationen.js` und lässt sich dort jederzeit ändern (Eintrag `klasse`/`thema` anpassen, Ordner bei Bedarf verschieben).
 

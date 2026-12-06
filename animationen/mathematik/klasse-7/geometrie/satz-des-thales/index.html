@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satz des Thales</title>
+<style>
+:root{
+  /* Plan: Karoheft (hell) bzw. grüne Tafel (dunkel) als Vollfläche, die Zeichnung steht im Mittelpunkt;
+     Bedienung schwebt in Pillen. Tinte Navy; Blau für α und γ1, Rot für β und γ2 (wie im Schulbuch), Grün für den rechten Winkel. */
+  --paper:#F8FAFD; --grid:rgba(31,56,100,.14); --ink:#1F3864; --soft:#5E6E90;
+  --ui:#FFFFFF; --ui-line:#C9D2E3; --ui-fill:#E9EEF6; --on-ink:#FFFFFF;
+  --blue:#0A7BCB; --red:#D4490F; --green:#0B8A64;
+  --font:Arial,Helvetica,"Helvetica Neue",sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#15332C; --grid:rgba(255,255,255,.08); --ink:#F3F0E4; --soft:#A8BDB3;
+  --ui:#0E2620; --ui-line:#365A4F; --ui-fill:#1F443A; --on-ink:#12302A;
+  --blue:#86CEFF; --red:#FFA273; --green:#63E2B6; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#15332C; --grid:rgba(255,255,255,.08); --ink:#F3F0E4; --soft:#A8BDB3;
+  --ui:#0E2620; --ui-line:#365A4F; --ui-fill:#1F443A; --on-ink:#12302A;
+  --blue:#86CEFF; --red:#FFA273; --green:#63E2B6; color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.kb{--k:var(--blue)} .kr{--k:var(--red)} .kg{--k:var(--green)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+#app{position:relative;height:100%;font-size:clamp(15px,1.05vw,21px);line-height:1.2}
+.bar{position:absolute;left:0;right:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:.5em .6em;padding:.75em max(16px,1.1em);pointer-events:none}
+#top{top:0;justify-content:space-between}
+#dock{bottom:0;justify-content:center}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:.15em;padding:.22em;max-width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none;background:var(--ui);border:1px solid var(--ui-line);border-radius:999px;box-shadow:0 1px 3px rgba(15,30,60,.09)}
+.pill[hidden]{display:none}
+.pill::-webkit-scrollbar{display:none}
+.pill button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:.45em;min-height:2.7em;min-width:2.7em;padding:0 .95em;font:inherit;color:var(--ink);background:none;border:0;border-radius:999px;cursor:pointer;white-space:nowrap}
+.pill button[hidden]{display:none}
+.pill button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.pill button:disabled{opacity:.32;cursor:default}
+.pill button svg{flex:none;width:1.25em;height:1.25em}
+@media (hover:hover){.pill button:not(:disabled):hover{background:var(--ui-fill)}}
+#tabs button{font-weight:700}
+#tabs button[aria-selected="true"]{background:var(--ink);color:var(--on-ink)}
+@media (max-width:560px){
+  #app{font-size:14px}
+  .pill button{padding:0 .7em}
+}
+</style>
+<header class="bar" id="top">
+  <div class="pill" id="tabs" role="tablist" aria-label="Ansicht">
+    <button type="button" role="tab" id="tab-satz" data-tab="0" aria-selected="true">Satz des Thales</button>
+    <button type="button" role="tab" id="tab-ueb" data-tab="1" aria-selected="false">Übungen</button>
+  </div>
+  <div class="pill" id="util">
+    <button type="button" id="theme" aria-label="Hell oder dunkel" title="Hell / Tafel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+    <button type="button" id="fs" aria-label="Vollbild" title="Vollbild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</header>
+
+<style>
+#svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;--fs:40px;--wi:5px}
+#svg.dragging{cursor:grabbing}
+#svg .karo{fill:none;stroke:var(--grid);stroke-width:1.6}
+#svg .tri-f{fill:var(--ink);fill-opacity:.05}
+#svg .tri{stroke:var(--ink);stroke-width:var(--wi);stroke-linecap:round}
+#svg .mc{stroke:var(--ink);stroke-width:calc(var(--wi)*.66);stroke-linecap:round}
+#svg .halb{fill:none;stroke:var(--soft);stroke-width:calc(var(--wi)*.7);stroke-linecap:round}
+#svg .zirkel{stroke:var(--soft);stroke-width:3;stroke-dasharray:11 9}
+#svg .stift{fill:var(--ink)}
+#svg .grip{fill:var(--ink);fill-opacity:.09}
+#svg .vx{fill:var(--ink)}
+#svg .tk{stroke:var(--k,var(--ink));stroke-width:calc(var(--wi)*.9);stroke-linecap:round}
+#svg .tint{fill:var(--k);fill-opacity:.15}
+#svg .sec{fill:var(--k);fill-opacity:.17}
+#svg .arc{fill:none;stroke:var(--k);stroke-width:5;stroke-linecap:round}
+#svg .raf{fill:var(--k);fill-opacity:.16}
+#svg .ra{fill:none;stroke:var(--k);stroke-width:4.5;stroke-linecap:round}
+#svg .rad{fill:var(--k)}
+#svg .lb{font-family:var(--font);font-size:var(--fs);font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--paper);stroke-width:9px;stroke-linejoin:round}
+#svg .lb.nm{fill:var(--k);font-size:calc(var(--fs)*.92)}
+#svg .lb.bt{fill:var(--k);font-size:calc(var(--fs)*.86)}
+#svg .lb.bt.on{fill:var(--paper);stroke:none}
+#svg .bp{fill:var(--k)}
+#svg .lb .sb{font-size:.64em}
+#cap{position:absolute;z-index:1;left:50%;top:4em;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none;
+  min-height:calc(clamp(21px,2.4vw,46px)*1.2 + clamp(14px,1.2vw,23px)*1.4);
+  text-shadow:0 0 .3em var(--paper),0 0 .3em var(--paper),0 0 .7em var(--paper),0 0 .7em var(--paper)}
+#cap b{display:block;font-size:clamp(21px,2.4vw,46px);line-height:1.2;text-wrap:balance}
+#cap small{display:block;font-size:clamp(14px,1.2vw,23px);line-height:1.4;color:var(--soft);text-wrap:balance}
+#cap span{color:var(--k);font-weight:700}
+#cap sub{font-size:.62em}
+#cap.in{animation:capin .35s ease-out}
+@keyframes capin{from{opacity:0;transform:translate(-50%,.4em)}to{opacity:1;transform:translate(-50%,0)}}
+#hint{position:absolute;z-index:1;left:0;right:0;bottom:5em;padding:0 16px .45em;text-align:center;font-size:.86em;color:var(--soft);pointer-events:none;transition:opacity .5s;
+  text-shadow:0 0 .3em var(--paper),0 0 .3em var(--paper),0 0 .7em var(--paper)}
+#hint.gone{opacity:0}
+</style>
+<svg id="svg" role="img" aria-label="Dreieck ABC im Halbkreis über AB">
+  <defs><pattern id="karo" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" class="karo"/></pattern></defs>
+  <rect width="100%" height="100%" fill="url(#karo)"/>
+  <g id="scene"></g>
+</svg>
+<div id="cap" aria-live="polite"></div>
+<div id="hint" class="gone">Punkt C verschieben</div>
+
+<style>
+#chips button{min-width:2.35em;min-height:2.35em;padding:0;font-size:1.15em;font-weight:700;font-variant-numeric:tabular-nums}
+#chips button.done{background:var(--green);color:var(--ui)}
+#chips button[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--ink)}
+#chips button.done[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 5.5px var(--ui)}
+#next{min-width:8.2em;padding:0 1.2em;font-size:1.08em;font-weight:700;background:var(--ink);color:var(--on-ink)}
+.tog::before{content:"";flex:none;width:.78em;height:.78em;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor}
+.tog[aria-pressed="true"]{background:var(--ui-fill)}
+.tog[aria-pressed="true"]::before{background:currentColor}
+</style>
+<footer class="bar" id="dock">
+  <div class="pill" id="chips" role="group" aria-label="Aufgabe wählen" hidden></div>
+  <div class="pill" id="steps">
+    <button type="button" id="back" aria-label="Schritt zurück" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button type="button" id="next"><span class="t">Weiter</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="pill" id="opts">
+    <button type="button" class="tog" id="t-deg" aria-pressed="false">Gradzahlen</button>
+    <button type="button" id="reset" aria-label="Von vorn beginnen" title="Von vorn beginnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="t">Neu</span></button>
+    <button type="button" id="roll" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="15" cy="15" r="1.5" fill="currentColor"/><circle cx="15" cy="9" r="1.5" fill="currentColor"/><circle cx="9" cy="15" r="1.5" fill="currentColor"/></svg><span class="t">Neue Zahlen</span></button>
+  </div>
+</footer>
+
+</div>
+<script>
+(()=>{'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const app=$('#app'), svg=$('#svg'), scene=$('#scene'), capEl=$('#cap'), hintEl=$('#hint');
+const nextBtn=$('#next'), backBtn=$('#back'), degBtn=$('#t-deg'), resetBtn=$('#reset'), rollBtn=$('#roll'), chipsEl=$('#chips');
+const TABS=['satz','uebungen'], FINAL=8, PHI0=70;
+const DUR=[0,1700,1100,900,1100,1300,1300,1500,900];
+
+/* ---------- Vektoren ---------- */
+const V=(x,y)=>({x,y}),
+  add=(a,b)=>V(a.x+b.x,a.y+b.y), sub=(a,b)=>V(a.x-b.x,a.y-b.y), mul=(a,k)=>V(a.x*k,a.y*k),
+  dot=(a,b)=>a.x*b.x+a.y*b.y, crs=(a,b)=>a.x*b.y-a.y*b.x, len=a=>Math.hypot(a.x,a.y),
+  unit=a=>{const l=len(a)||1;return V(a.x/l,a.y/l)}, lerp=(a,b,t)=>V(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t),
+  perp=a=>V(-a.y,a.x), rotv=(v,g)=>{const c=Math.cos(g),s=Math.sin(g);return V(v.x*c-v.y*s,v.x*s+v.y*c)};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const back=t=>{const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const f=n=>Math.round(n*10)/10, f2=n=>Math.round(n*100)/100;
+const seg=(a,k)=>clamp(a-(k-1));
+const RAD=Math.PI/180;
+
+/* ---------- Aufgaben ---------- */
+const NM={al:{s:'α',h:'α',c:'kb'},g1:{s:'γ#1',h:'γ<sub>1</sub>',c:'kb'},be:{s:'β',h:'β',c:'kr'},g2:{s:'γ#2',h:'γ<sub>2</sub>',c:'kr'},de:{s:'δ',h:'δ',c:'kb'},ep:{s:'ε',h:'ε',c:'kr'}};
+const H=k=>`<span class="${NM[k].c}">${NM[k].h}</span>`;
+const vals=al=>({al,g1:al,be:90-al,g2:90-al,de:180-2*al,ep:2*al});
+const TASKS=[
+  {give:'al',ask:'g1',al:35,hint:['isoA'],mid:[],tip:'Dreieck AMC ist gleichschenklig: MA = MC.',why:v=>`${H('g1')} = ${H('al')}, denn Dreieck AMC ist gleichschenklig.`},
+  {give:'be',ask:'g2',al:28,hint:['isoB'],mid:[],tip:'Dreieck MBC ist gleichschenklig: MB = MC.',why:v=>`${H('g2')} = ${H('be')}, denn Dreieck MBC ist gleichschenklig.`},
+  {give:'al',ask:'be',al:40,hint:['right'],mid:[],tip:'Satz des Thales: Der Winkel bei C ist 90°.',why:v=>`${H('be')} = 180° − 90° − ${v.al}°`},
+  {give:'g1',ask:'g2',al:33,hint:['right'],mid:[],tip:`Satz des Thales: ${H('g1')} + ${H('g2')} = 90°.`,why:v=>`${H('g2')} = 90° − ${v.g1}°`},
+  {give:'be',ask:'g1',al:38,hint:['isoB','right'],mid:['g2'],tip:`Zuerst ${H('g2')}: Dreieck MBC ist gleichschenklig.`,why:v=>`${H('g2')} = ${H('be')} = ${v.be}°, also ${H('g1')} = 90° − ${v.be}°`},
+  {give:'g2',ask:'al',al:42,hint:['right','isoA'],mid:['g1'],tip:`Zuerst ${H('g1')}: ${H('g1')} + ${H('g2')} = 90°.`,why:v=>`${H('g1')} = 90° − ${v.g2}° = ${v.g1}°, und ${H('al')} = ${H('g1')}`},
+  {give:'al',ask:'de',al:27,m:true,hint:['isoA'],mid:['g1'],tip:'Dreieck AMC ist gleichschenklig. Winkelsumme: 180°.',why:v=>`${H('g1')} = ${H('al')} = ${v.al}°, also ${H('de')} = 180° − 2 · ${v.al}°`},
+  {give:'ep',ask:'al',al:32,m:true,hint:['isoB','right'],mid:['be'],tip:`Dreieck MBC ist gleichschenklig: ${H('be')} = ${H('g2')}.`,why:v=>`${H('be')} = (180° − ${v.ep}°) : 2 = ${v.be}°, also ${H('al')} = 90° − ${v.be}°`}
+];
+
+/* ---------- Zustand ---------- */
+const S={tab:0,st:0,a:0,phi:PHI0,deg:false,dragged:false,task:0,shown:TASKS[0].al,
+  tasks:TASKS.map(d=>({al:d.al,step:0,a:0,tw:null}))};
+let VW=1000,VH=1000,U=1,FS=40,inited=false,bootData={},M=V(500,600),R=400;
+let safe={l:80,r:80,t:200,b:160}, hard={l:34,r:34,t:100,b:100};
+
+/* ---------- Animation ---------- */
+const tweens=new Set();let raf=0;
+function tween(dur,step,done){const tw={t0:performance.now(),dur:Math.max(1,dur),step,done};tweens.add(tw);kick();return tw}
+function kick(){if(!raf)raf=requestAnimationFrame(frame)}
+function frame(now){raf=0;
+  for(const tw of [...tweens]){if(!tweens.has(tw))continue;const t=clamp((now-tw.t0)/tw.dur);tw.step(t);if(t>=1){tweens.delete(tw);tw.done&&tw.done()}}
+  draw();if(tweens.size)kick()}
+let stTw=null,sweepTw=null,shownTw=null;
+function runStage(to,dur){if(stTw)tweens.delete(stTw);const from=S.a;stTw=tween(dur,t=>{S.a=from+(to-from)*t},()=>{stTw=null;S.a=to})}
+function settleStage(){if(stTw){tweens.delete(stTw);stTw=null}S.a=S.st}
+function stopSweep(){if(sweepTw){tweens.delete(sweepTw);sweepTw=null}}
+function sweep(){stopSweep();const p0=S.phi,delay=650,dur=3700,total=delay+dur;
+  sweepTw=tween(total,t=>{const x=clamp((t*total-delay)/dur);
+    S.phi=x<.3?p0+(128-p0)*eio(x/.3):x<.75?128+(40-128)*eio((x-.3)/.45):40+(p0-40)*eio((x-.75)/.25)},()=>{sweepTw=null})}
+function runTask(T,to,dur){if(T.tw)tweens.delete(T.tw);const from=T.a;T.tw=tween(dur,t=>{T.a=from+(to-from)*t},()=>{T.tw=null;T.a=to})}
+function settleTask(T){if(T.tw){tweens.delete(T.tw);T.tw=null}T.a=T.step}
+function morphShown(to,dur=750){if(shownTw)tweens.delete(shownTw);const from=S.shown;if(Math.abs(from-to)<.01){S.shown=to;kick();return}
+  shownTw=tween(dur,t=>{S.shown=from+(to-from)*eio(t)},()=>{shownTw=null;S.shown=to})}
+
+/* ---------- Schritte ---------- */
+function fwd(){
+  if(S.tab===0){settleStage();stopSweep();if(S.st>=FINAL)return;
+    S.st++;runStage(S.st,DUR[S.st]);if(S.st===3)sweep();ui();return}
+  const T=S.tasks[S.task];settleTask(T);
+  if(T.step<2){T.step++;runTask(T,T.step,T.step===1?500:750)}
+  else if(S.task<TASKS.length-1)goTask(S.task+1);
+  else{newRound();return}
+  ui()}
+function bwd(){
+  if(S.tab===0){settleStage();stopSweep();if(S.st<=0)return;S.st--;runStage(S.st,300);ui();return}
+  const T=S.tasks[S.task];settleTask(T);
+  if(T.step>0){T.step--;runTask(T,T.step,260)}else if(S.task>0)goTask(S.task-1);
+  ui()}
+function goTask(k){S.tasks.forEach(settleTask);S.task=k;morphShown(S.tasks[k].al);ui();kick()}
+function rollAlpha(k,old){const d=TASKS[k];let al;do{al=24+Math.floor(Math.random()*43)}while(al===old||al===d.al&&old==null||Math.abs(al-45)<3);return al}
+function roll(){const T=S.tasks[S.task];settleTask(T);T.al=rollAlpha(S.task,T.al);T.step=0;T.a=0;morphShown(T.al);ui();kick()}
+function newRound(){S.tasks.forEach((T,k)=>{settleTask(T);T.al=rollAlpha(k,T.al);T.step=0;T.a=0});S.task=0;morphShown(S.tasks[0].al);ui();kick()}
+function reset(){settleStage();stopSweep();S.st=0;S.a=0;S.phi=PHI0;ui();kick()}
+function setTab(k,quiet){if(k===S.tab)return;S.tab=k;if(k===1)S.shown=S.tasks[S.task].al;ui();measure();kick();
+  if(!quiet){try{location.hash=TABS[k]}catch(e){}}}
+
+/* ---------- Zeichnen ---------- */
+const P2=p=>f(p.x)+' '+f(p.y);
+const opA=o=>o==null||o>=1?'':` opacity="${f2(o)}"`;
+const line=(a,b,cls,o)=>`<line x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" class="${cls}"${opA(o)}/>`;
+const circ=(c,r,cls,o)=>`<circle cx="${f(c.x)}" cy="${f(c.y)}" r="${f(Math.max(0,r))}" class="${cls}"${opA(o)}/>`;
+const text=(p,html,cls,o)=>`<text x="${f(p.x)}" y="${f(p.y)}" class="lb ${cls}"${opA(o)}>${html}</text>`;
+const poly=(pts,cls,o)=>`<polygon points="${pts.map(P2).join(' ')}" class="${cls}"${opA(o)}/>`;
+const svgName=k=>NM[k].s.replace(/#(\d)/,(m,d)=>`<tspan class="sb" dy="${f(FS*.25)}">${d}</tspan>`);
+const tick=(P,Q,o)=>{const m=lerp(P,Q,.5),n=perp(unit(sub(Q,P)));return line(add(m,mul(n,16)),add(m,mul(n,-16)),'tk',o)};
+function rightAngle(F,d1,d2,o,r){const a=add(F,mul(d1,r)),b=add(F,mul(d2,r)),sw=crs(d1,d2)>0?1:0,m=add(F,mul(unit(add(d1,d2)),r*.52));
+  return `<g${opA(o)}><path d="M${P2(F)}L${P2(a)}A${f(r)} ${f(r)} 0 0 ${sw} ${P2(b)}Z" class="raf"/><path d="M${P2(a)}A${f(r)} ${f(r)} 0 0 ${sw} ${P2(b)}" class="ra"/>${circ(m,4.6,'rad')}</g>`}
+function sector(P,d0,g,r,sg){const a=add(P,mul(d0,r)),b=add(P,mul(rotv(d0,sg*g),r));return `M${P2(P)}L${P2(a)}A${f(r)} ${f(r)} 0 0 ${sg>0?1:0} ${P2(b)}Z`}
+function arcP(P,d0,g,r,sg){const a=add(P,mul(d0,r)),b=add(P,mul(rotv(d0,sg*g),r));return `M${P2(a)}A${f(r)} ${f(r)} 0 0 ${sg>0?1:0} ${P2(b)}`}
+function badge(p,txt,c,fill,o,sc=1){const fs=FS*.86,w=Math.max(fs*1.5,txt.length*fs*.58+fs*.8),h=fs*1.42;
+  return `<g class="${c}" transform="translate(${f(p.x)} ${f(p.y)}) scale(${f2(Math.max(.01,sc))})"${opA(o)}>`+(fill?`<rect x="${f(-w/2)}" y="${f(-h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(h/2)}" class="bp"/>`:'')+`<text x="0" y="0" class="lb bt${fill?' on':''}">${txt}</text></g>`}
+const geom=phi=>({A:V(M.x-R,M.y),B:V(M.x+R,M.y),M,C:V(M.x+R*Math.cos(phi*RAD),M.y-R*Math.sin(phi*RAD))});
+const ANG={al:G=>[G.A,G.B,G.C,108],be:G=>[G.B,G.A,G.C,108],g1:G=>[G.C,G.A,G.M,130],g2:G=>[G.C,G.M,G.B,108],de:G=>[G.M,G.A,G.C,74],ep:G=>[G.M,G.C,G.B,74]};
+/* Winkelmarke: Sektor, Bogen, Name innen, Zahl außen */
+function angMark(key,G,o){
+  const [P,X,Y,base]=ANG[key](G),d0=unit(sub(X,P)),d1=unit(sub(Y,P)),th=Math.acos(clamp(dot(d0,d1),-1,1)),sg=crs(d0,d1)>0?1:-1,b=rotv(d0,sg*th/2),c=NM[key].c;
+  const r=(base<80?base:clamp(50/Math.max(th,.05),base,185))*(o.rk||1),s=o.s==null?1:o.s,op=o.op==null?1:o.op;
+  let u='',l='',t='';
+  if(s>0&&op>0){u=`<path d="${sector(P,d0,th*s,r,sg)}" class="sec ${c}"${opA(op)}/>`;l=`<path d="${arcP(P,d0,th*s,r,sg)}" class="arc ${c}"${opA(op)}/>`}
+  if(o.nop>0&&op>0)t+=text(add(P,mul(b,r*.63)),svgName(key),'nm '+c,o.nop*op);
+  if(o.badge!=null&&o.bop>0&&op>0)t+=badge(add(P,mul(b,r+(base<80?46:52))),o.badge,c,o.fill,o.bop*op,o.bsc);
+  return {u,l,t}}
+
+function drawSatz(){
+  const a=S.a,G=geom(S.phi),{A,B}=G;
+  const s1=seg(a,1),s2=seg(a,2),s3=seg(a,3),s4=seg(a,4),s5=seg(a,5),s6=seg(a,6),s7=seg(a,7),s8=seg(a,8);
+  const C=G.C,al=Math.round(S.phi/2),v=vals(al);
+  let under='',lines='',over='',labels='';
+  if(s1>0){const g=Math.PI*eio(s1),E=V(M.x+R*Math.cos(g),M.y-R*Math.sin(g));
+    lines+=`<path d="M${P2(B)}A${f(R)} ${f(R)} 0 0 0 ${P2(E)}" class="halb"/>`;
+    if(s1<1){const o=Math.min(clamp(s1/.08),clamp((1-s1)/.1));lines+=`<g${opA(o)}>${line(M,E,'zirkel')}${circ(E,9,'stift')}</g>`}}
+  if(s2>0){const pop=clamp(s2/.35),d=eio(clamp((s2-.25)/.75));
+    under+=poly([A,B,C],'tri-f',clamp((s2-.75)/.25));
+    lines+=line(A,lerp(A,C,d),'tri')+line(B,lerp(B,C,d),'tri');
+    over+=circ(C,30,'grip',pop)+circ(C,10*back(pop),'vx');
+    labels+=text(add(C,mul(unit(sub(C,M)),58)),'C','',pop)}
+  if(s4>0){const d=eio(clamp(s4/.6)),pop=clamp((s4-.5)/.5);
+    lines+=`${line(M,lerp(M,C,d),'mc')}<g${opA(pop)}>${tick(A,M)}${tick(M,B)}${tick(M,C)}</g>`}
+  const pulse=k=>1+.16*Math.sin(Math.PI*clamp((s7-k*.16)/.45));
+  const put=(key,s,nop,k)=>{const m=angMark(key,G,{s:eio(clamp(s)),nop:clamp(nop),rk:pulse(k),badge:S.deg?v[key]+'°':null,bop:clamp(nop)});under+=m.u;lines+=m.l;labels+=m.t};
+  if(s5>0){under+=poly([A,M,C],'tint kb',clamp(s5*2));put('al',s5/.5,(s5-.4)/.3,0);put('g1',(s5-.35)/.5,(s5-.7)/.3,1)}
+  if(s6>0){under+=poly([M,B,C],'tint kr',clamp(s6*2));put('be',s6/.5,(s6-.4)/.3,2);put('g2',(s6-.35)/.5,(s6-.7)/.3,3)}
+  const dA=unit(sub(A,C)),dB=unit(sub(B,C));
+  const opRA=Math.max(clamp(s3*4)*(1-clamp(s4*3)),clamp((s8-.3)/.4));
+  if(opRA>0)lines+=`<g class="kg">${rightAngle(C,dA,dB,opRA,62-16*clamp(s5*2))}</g>`;
+  return under+line(A,B,'tri')+lines+circ(A,8.5,'vx')+circ(B,8.5,'vx')+circ(M,7.5,'vx')+over
+    +text(add(A,V(-34,50)),'A','')+text(add(B,V(34,50)),'B','')+text(add(M,V(0,56)),'M','')+labels}
+
+function drawUeb(){
+  const T=S.tasks[S.task],D=TASKS[S.task],G=geom(2*S.shown),{A,B,C}=G,v=vals(T.al),hint=eio(clamp(T.a)),sol=clamp(T.a-1);
+  let under=poly([A,B,C],'tri-f'),lines=`<path d="M${P2(B)}A${f(R)} ${f(R)} 0 0 0 ${P2(A)}" class="halb"/>`+line(A,C,'tri')+line(B,C,'tri')+line(M,C,'mc'),labels='';
+  if(hint>0)for(const hk of D.hint){
+    if(hk==='isoA'){under+=poly([A,M,C],'tint kb',hint);lines+=`<g class="kb"${opA(hint)}>${tick(A,M)}${tick(M,C)}</g>`}
+    else if(hk==='isoB'){under+=poly([M,B,C],'tint kr',hint);lines+=`<g class="kr"${opA(hint)}>${tick(M,B)}${tick(M,C)}</g>`}
+    else lines+=`<g class="kg">${rightAngle(C,unit(sub(A,C)),unit(sub(B,C)),hint,46)}</g>`}
+  for(const k of ['al','g1','be','g2'].concat(D.m?['de','ep']:[])){const o={nop:1};
+    if(k===D.give){o.badge=v[k]+'°';o.bop=1}
+    else if(k===D.ask){o.fill=true;o.bop=1;if(sol>0){o.badge=v[k]+'°';o.bsc=back(clamp(sol*1.5))}else o.badge='?'}
+    else if(D.mid.includes(k)&&sol>0){o.badge=v[k]+'°';o.bop=clamp(sol*2)}
+    const m=angMark(k,G,o);under+=m.u;lines+=m.l;labels+=m.t}
+  return under+line(A,B,'tri')+lines+circ(A,8.5,'vx')+circ(B,8.5,'vx')+circ(M,7.5,'vx')+circ(C,8.5,'vx')
+    +text(add(A,V(-34,50)),'A','')+text(add(B,V(34,50)),'B','')+text(add(M,V(0,56)),'M','')+text(add(C,mul(unit(sub(C,M)),58)),'C','')+labels}
+function draw(){if(!inited)return;scene.innerHTML=S.tab===0?drawSatz():drawUeb();caption()}
+
+/* ---------- Text ---------- */
+const cap=(a,b)=>`<b>${a}</b>`+(b?`<small>${b}</small>`:'');
+function captionData(){
+  if(S.tab===0){const k='s'+S.st;
+    switch(S.st){
+      case 0:return {k,h:cap('Strecke AB mit Mittelpunkt M')};
+      case 1:return {k,h:cap('Halbkreis über AB','Mittelpunkt M, Radius MA')};
+      case 2:return {k,h:cap('Punkt C auf dem Halbkreis')};
+      case 3:return {k,h:cap('Der Winkel bei C ist 90°','egal, wo C auf dem Halbkreis liegt')};
+      case 4:return {k,h:cap('MA = MB = MC','Warum 90°? Alle drei Strecken sind Radien.')};
+      case 5:return {k,h:cap(`${H('al')} = ${H('g1')}`,'Dreieck AMC ist gleichschenklig.')};
+      case 6:return {k,h:cap(`${H('be')} = ${H('g2')}`,'Dreieck MBC ist gleichschenklig.')};
+      case 7:return {k,h:cap(`${H('al')} + ${H('be')} + ${H('g1')} + ${H('g2')} = 180°`,'Winkelsumme im Dreieck ABC')};
+      case 8:return {k,h:cap(`${H('g1')} + ${H('g2')} = ${H('al')} + ${H('be')} = 90°`,`denn 2 · ${H('al')} + 2 · ${H('be')} = 180°`)};
+    }
+    return {k,h:''};
+  }
+  const T=S.tasks[S.task],D=TASKS[S.task],v=vals(T.al),k=`u${S.task}-${T.step}`;
+  if(T.step<2)return {k,h:cap(`${H(D.give)} = ${v[D.give]}°. Wie groß ist ${H(D.ask)}?`,T.step===1?D.tip:'')};
+  return {k,h:cap(`${H(D.ask)} = ${v[D.ask]}°`,D.why(v))};
+}
+let capKey=null,capHtml=null;
+function caption(){const d=captionData();if(d.h===capHtml&&d.k===capKey)return;
+  if(d.h!==capHtml){capHtml=d.h;capEl.innerHTML=d.h}
+  if(d.k!==capKey){capKey=d.k;capEl.classList.remove('in');void capEl.offsetWidth;capEl.classList.add('in')}}
+function ui(){
+  const t=S.tab,T=S.tasks[S.task];
+  $$('#tabs button').forEach((b,k)=>b.setAttribute('aria-selected',k===t));
+  chipsEl.hidden=t===0;
+  $$('button',chipsEl).forEach((b,k)=>{const done=S.tasks[k].step===2;b.classList.toggle('done',done);b.setAttribute('aria-pressed',k===S.task);b.setAttribute('aria-label','Aufgabe '+(k+1)+(done?', gelöst':''))});
+  let lbl='Weiter';
+  if(t===0){nextBtn.disabled=S.st>=FINAL;backBtn.disabled=S.st<=0}
+  else{nextBtn.disabled=false;backBtn.disabled=S.task===0&&T.step===0;lbl=T.step===0?'Tipp':T.step===1?'Lösung':S.task<TASKS.length-1?'Weiter':'Neue Runde'}
+  $('.t',nextBtn).textContent=lbl;
+  degBtn.hidden=t===1;degBtn.setAttribute('aria-pressed',S.deg);resetBtn.hidden=t===1;rollBtn.hidden=t===0;
+  hintEl.classList.toggle('gone',!(t===0&&S.st>=2&&!S.dragged));
+  caption();
+}
+
+/* ---------- Größe ---------- */
+function measure(){
+  const r=app.getBoundingClientRect();if(r.width<40||r.height<40)return false;
+  U=Math.min(r.width,r.height)/1000;VW=r.width/U;VH=r.height/U;
+  svg.setAttribute('viewBox',`0 0 ${f(VW)} ${f(VH)}`);
+  const top=$('#top').offsetHeight,dock=$('#dock').offsetHeight;
+  capEl.style.top=top+'px';hintEl.style.bottom=dock+'px';
+  hard={l:34,r:34,t:top/U+24,b:dock/U+24};
+  safe={l:84,r:84,t:(top+capEl.offsetHeight)/U+50,b:(dock+hintEl.offsetHeight)/U+50};
+  FS=Math.max(40,16/U);
+  svg.style.setProperty('--fs',f(FS)+'px');svg.style.setProperty('--wi',f(Math.max(5,2/U))+'px');
+  const w=VW-safe.l-safe.r,h=VH-safe.t-safe.b;
+  R=Math.max(150,Math.floor(Math.min(450,(w-110)/2,h-150)/50)*50);
+  M=V(Math.round(VW/2/50)*50,Math.round((safe.t+(h-(R+140))/2+R+70)/50)*50);
+  return true;
+}
+function onResize(){if(!measure())return;if(!inited){init();return}kick()}
+function init(){
+  inited=true;const d=bootData||{};
+  try{
+    if(d.tab===0||d.tab===1)S.tab=d.tab;
+    if(Number.isInteger(d.st)){S.st=clamp(d.st,0,FINAL);S.a=S.st}
+    if(typeof d.phi==='number'&&isFinite(d.phi))S.phi=clamp(d.phi,8,172);
+    if(typeof d.deg==='boolean')S.deg=d.deg;
+    if(Array.isArray(d.tasks))d.tasks.forEach((x,k)=>{const T=S.tasks[k];if(T&&x){if(Number.isInteger(x[0])&&x[0]>=20&&x[0]<=70)T.al=x[0];T.step=clamp(x[1]|0,0,2);T.a=T.step}});
+    if(Number.isInteger(d.task))S.task=clamp(d.task,0,TASKS.length-1);
+  }catch(e){}
+  const h=TABS.indexOf((location.hash||'').slice(1));if(h>=0)S.tab=h;
+  S.shown=S.tasks[S.task].al;
+  chipsEl.innerHTML=TASKS.map((_,k)=>`<button type="button" id="task-${k+1}" data-k="${k}">${k+1}</button>`).join('');
+  ui();measure();draw();
+}
+
+/* ---------- Eingaben ---------- */
+let drag=null;
+const toL=ev=>{const r=svg.getBoundingClientRect();return V((ev.clientX-r.left)/U,(ev.clientY-r.top)/U)};
+const curC=()=>V(M.x+R*Math.cos(S.phi*RAD),M.y-R*Math.sin(S.phi*RAD));
+function moveC(p){let g=Math.atan2(M.y-p.y,p.x-M.x)/RAD;if(g<-90)g=180;S.phi=clamp(g,16,164)}
+svg.addEventListener('pointerdown',ev=>{
+  if(ev.button||drag||!inited||S.tab!==0||S.st<2)return;
+  const p=toL(ev),C=curC();if(len(sub(p,C))>Math.max(72,34/U))return;
+  stopSweep();drag={id:ev.pointerId,off:sub(C,p)};S.dragged=true;hintEl.classList.add('gone');
+  try{svg.setPointerCapture(ev.pointerId)}catch(e){}
+  svg.classList.add('dragging');ev.preventDefault();
+});
+svg.addEventListener('pointermove',ev=>{if(!drag||ev.pointerId!==drag.id)return;moveC(add(toL(ev),drag.off));kick()});
+const endDrag=ev=>{if(!drag||ev.pointerId!==drag.id)return;drag=null;svg.classList.remove('dragging');kick()};
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(+b.dataset.tab)});
+chipsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTask(+b.dataset.k)});
+nextBtn.addEventListener('click',fwd);backBtn.addEventListener('click',bwd);
+degBtn.addEventListener('click',()=>{S.deg=!S.deg;ui();kick()});
+resetBtn.addEventListener('click',reset);rollBtn.addEventListener('click',roll);
+$('#theme').addEventListener('click',()=>{const r=document.documentElement,now=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=now==='dark'?'light':'dark'});
+const fsBtn=$('#fs');if(!document.fullscreenEnabled)fsBtn.hidden=true;
+fsBtn.addEventListener('click',()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}});
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;const onBtn=document.activeElement&&document.activeElement.tagName==='BUTTON';
+  if(e.key==='ArrowRight'||e.key==='PageDown'||(!onBtn&&(e.key===' '||e.key==='Enter'))){e.preventDefault();if(!nextBtn.disabled)fwd()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();if(!backBtn.disabled)bwd()}
+});
+window.addEventListener('hashchange',()=>{const h=TABS.indexOf((location.hash||'').slice(1));if(h>=0&&h!==S.tab)setTab(h,true)});
+
+/* ---------- Start ---------- */
+function start(data){bootData=data||{};
+  if(window.ResizeObserver)new ResizeObserver(onResize).observe(app);else window.addEventListener('resize',onResize);
+  onResize()}
+const hot=window.claude&&window.claude.hot;
+try{if(hot&&hot.snapshot)hot.snapshot(()=>({tab:S.tab,st:S.st,phi:f(S.phi),deg:S.deg,task:S.task,tasks:S.tasks.map(T=>[T.al,T.step])}))}catch(e){}
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+})();
+</script>
+<!--uebersicht--><a href="../../../../../index.html#mathematik" id="__uebs_link" aria-label="Zur Übersicht (verlässt die Lernumgebung)" style="position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:calc(env(safe-area-inset-left,0px) + 12px);z-index:2147483000;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;background:#556079;color:#E6EAF2;border:1px solid rgba(255,255,255,.2);font:600 13px/1 Arial,Helvetica,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none">&larr;&nbsp;Übersicht</a>
+<div id="__uebs_box" role="dialog" aria-modal="true" aria-labelledby="__uebs_titel" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483001;background:rgba(10,18,36,.62);align-items:center;justify-content:center;padding:16px;font:18px/1.45 Arial,Helvetica,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none"><div style="background:#fff;color:#111;max-width:440px;width:100%;border-radius:16px;padding:20px 22px;border:4px solid #D97706;box-shadow:0 8px 32px rgba(0,0,0,.45)"><p id="__uebs_titel" style="margin:0 0 8px;font-weight:700;font-size:21px">Achtung: Lernumgebung verlassen?</p><p style="margin:0 0 16px">Wenn du jetzt zur Übersicht gehst, verlässt du diese Lernumgebung. Dein aktueller Stand kann dabei verloren gehen.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" id="__uebs_bleiben" style="min-height:52px;padding:0 20px;font:700 18px Arial,Helvetica,sans-serif;border:3px solid #1B2A4A;border-radius:12px;background:#1B2A4A;color:#fff;touch-action:manipulation">Hier bleiben</button><button type="button" id="__uebs_gehen" style="min-height:52px;padding:0 20px;font:700 18px Arial,Helvetica,sans-serif;border:3px solid #1B2A4A;border-radius:12px;background:#fff;color:#1B2A4A;touch-action:manipulation">Trotzdem zur Übersicht</button></div></div></div>
+<script>(function(){var l=document.getElementById('__uebs_link'),b=document.getElementById('__uebs_box'),s=document.getElementById('__uebs_bleiben'),g=document.getElementById('__uebs_gehen');if(!l||!b)return;function zu(){b.style.display='none';l.focus();}l.addEventListener('click',function(e){e.preventDefault();b.style.display='flex';s.focus();});s.addEventListener('click',zu);g.addEventListener('click',function(){location.href=l.getAttribute('href');});b.addEventListener('pointerdown',function(e){if(e.target===b)zu();});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&b.style.display!=='none')zu();});})();</script><!--/uebersicht-->
+</body>
+</html>
