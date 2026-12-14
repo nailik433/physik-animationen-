@@ -136,6 +136,15 @@ window.PHYSIK = {
       tags: ['Kraftwerk', 'Generator', 'Hochspannung', 'Transformator', 'Stromnetz', 'Leistung', 'Wärmeverlust']
     },
     {
+      klasse: 10,
+      thema: 'Wärmelehre',
+      titel: 'Temperatur und Teilchen',
+      beschreibung: 'Teilchenmodell der Temperatur: Farbe verteilt sich in kaltem und heißem Wasser unterschiedlich schnell; mit dem Temperaturregler (−273 bis 200 °C) werden die Teilchen langsamer oder schneller, für Wasser, Alkohol, Stickstoff und Eisen mit fest, flüssig, gasförmig. Celsius- und Kelvin-Skala.',
+      datei: 'animationen/klasse-10/waermelehre/temperatur-und-teilchen/index.html',
+      icon: '🌡️',
+      tags: ['Temperatur', 'Teilchenmodell', 'Aggregatzustände', 'absoluter Nullpunkt', 'Kelvin', 'Diffusion', 'Wärmelehre']
+    },
+    {
       fach: 'Informatik',
       klasse: 7,
       thema: 'Daten und Codierung',
