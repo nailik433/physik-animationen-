@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temperatur und Teilchen</title>
+<meta name="claude:search" content="Animation für den Physikunterricht zum Teilchenmodell der Temperatur. Im ersten Reiter verteilt sich Farbe in kaltem und in heißem Wasser unterschiedlich schnell. Im zweiten stellt man mit einem Regler die Temperatur zwischen −273 und 200 °C ein und sieht die Teilchen langsamer oder schneller werden; für Wasser, Alkohol, Stickstoff und Eisen zeigt das Modell auch, wann der Stoff fest, flüssig oder gasförmig ist. Weiße Seite mit großer Schrift für den Beamer; auch bekannt als Simulation Aggregatzustände, absoluter Nullpunkt.">
+<style>
+/* Für den Beamer: weiß, große Schrift, wenig Farbe. Farbe nur für Wasser, Farbteilchen und die Thermometersäule. */
+:root { --ink:#111; --muted:#555; --line:#cfd5dd; --cold:#2b6cd9; --hot:#d33; --dye:#1a3a8a; --water:#9cc3ee; }
+* { box-sizing:border-box; }
+html, body { margin:0; background:#fff; color:var(--ink); font-family:Arial, "Liberation Sans", Helvetica, sans-serif; }
+body { padding:14px 22px 18px; }
+header { display:flex; align-items:center; gap:22px; flex-wrap:wrap; }
+h1 { font-size:30px; margin:0; }
+nav { display:flex; gap:8px; flex-wrap:wrap; }
+nav button { font:inherit; font-size:18px; font-weight:700; padding:8px 16px; border:2px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; color:var(--ink); }
+nav button[aria-selected="true"] { border-color:var(--ink); background:var(--ink); color:#fff; }
+section[hidden] { display:none !important; }
+.stage { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:22px; margin-top:12px; align-items:start; }
+@media (max-width:1000px){ .stage { grid-template-columns:minmax(0,1fr); } }
+canvas { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:8px; }
+.panel { display:grid; gap:14px; }
+.controls { display:flex; flex-wrap:wrap; gap:10px; }
+.btn { font:inherit; font-size:19px; font-weight:700; padding:10px 16px; border:2px solid var(--ink); background:#fff; border-radius:8px; cursor:pointer; color:var(--ink); }
+.btn.on { background:var(--ink); color:#fff; }
+.btn.sm { font-size:17px; padding:7px 12px; }
+.stoffe { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:18px; font-weight:700; }
+.status { font-size:25px; font-weight:700; padding:12px 16px; border-radius:8px; border:3px solid var(--ink); min-height:64px; }
+.big { font-size:40px; font-weight:700; }
+.text { font-size:20px; line-height:1.45; }
+.text p { margin:0 0 8px; }
+.merk { border:2px solid var(--ink); border-radius:8px; padding:12px 16px; font-size:20px; line-height:1.45; }
+.merk b.tag { display:block; font-size:14px; letter-spacing:.06em; margin-bottom:4px; }
+.legend { display:flex; gap:18px; flex-wrap:wrap; font-size:16px; color:var(--muted); }
+.legend span { display:inline-flex; align-items:center; gap:6px; }
+.dot { width:14px; height:14px; border-radius:50%; display:inline-block; border:1px solid #333; }
+label.rng { display:grid; gap:6px; font-size:18px; font-weight:700; }
+label.rng input { width:100%; height:34px; }
+footer { margin-top:10px; font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Temperatur und Teilchen</h1>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-tab="t1">1 · Farbe im Wasser</button>
+    <button role="tab" aria-selected="false" data-tab="t2">2 · Wie kalt kann es werden?</button>
+  </nav>
+</header>
+
+<!-- ======================= 1 FARBE IM WASSER ======================= -->
+<section id="t1">
+  <div class="stage">
+    <canvas id="c1" width="1800" height="1040" aria-label="Zwei Bechergläser mit Wasserteilchen und Farbteilchen, links kalt, rechts heiß"></canvas>
+    <div class="panel">
+      <div class="controls">
+        <button class="btn" id="b1drop">Farbe eintropfen</button>
+        <button class="btn" id="b1pause">Pause</button>
+        <button class="btn" id="b1reset">Zurücksetzen</button>
+      </div>
+      <div class="status" id="s1">Die Wasserteilchen bewegen sich ständig. Im heißen Wasser sind sie schneller.</div>
+      <div class="text">
+        <p>Die Wasserteilchen stoßen die Farbteilchen an. Je schneller sie sind, desto schneller verteilt sich die Farbe.</p>
+      </div>
+      <div class="merk"><b class="tag">MERKE</b>Alle Stoffe bestehen aus kleinen Teilchen. Sie sind ständig in Bewegung. Je höher die Temperatur, desto schneller bewegen sich die Teilchen.</div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--water)"></i>Wasserteilchen</span>
+        <span><i class="dot" style="background:var(--dye)"></i>Farbteilchen</span>
+      </div>
+      <div class="legend">Modell: Die Teilchen sind stark vergrößert, der Unterschied der Geschwindigkeiten ist übertrieben gezeichnet.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 2 ABSOLUTER NULLPUNKT ======================= -->
+<section id="t2" hidden>
+  <div class="stage">
+    <canvas id="c2" width="1800" height="1040" aria-label="Teilchen in einem Kasten, je nach Stoff und Temperatur fest, flüssig oder gasförmig; daneben ein Thermometer mit Celsius- und Kelvin-Skala"></canvas>
+    <div class="panel">
+      <div class="big" id="t2val">20 °C = 293 K</div>
+      <label class="rng">Temperatur einstellen
+        <input type="range" id="r2" min="-273" max="200" step="1" value="20">
+      </label>
+      <div class="controls">
+        <button class="btn" data-t="-273">absoluter Nullpunkt</button>
+        <button class="btn" id="bMelt" data-t="0">Eis schmilzt</button>
+        <button class="btn" data-t="20">Raumtemperatur</button>
+        <button class="btn" id="bBoil" data-t="100">Wasser siedet</button>
+        <button class="btn" id="b2reset">Zurücksetzen</button>
+      </div>
+      <div class="stoffe" role="group" aria-label="Stoff wählen">
+        <span>Stoff:</span>
+        <button class="btn sm on" data-stoff="">nur Teilchen</button>
+        <button class="btn sm" data-stoff="wasser">Wasser</button>
+        <button class="btn sm" data-stoff="alkohol">Alkohol</button>
+        <button class="btn sm" data-stoff="stickstoff">Stickstoff</button>
+        <button class="btn sm" data-stoff="eisen">Eisen</button>
+      </div>
+      <div class="status" id="s2">Je höher die Temperatur, desto schneller bewegen sich die Teilchen.</div>
+      <div class="merk"><b class="tag">MERKE</b>Am absoluten Nullpunkt (−273 °C) kommen die Teilchen zur Ruhe. Kälter geht es nicht. Die Kelvin-Skala beginnt dort mit 0 K.<br>Temperatur in K = Temperatur in °C + 273</div>
+      <div class="legend" id="l2">Modell: Es zeigt nur die Geschwindigkeit der Teilchen. Wähle einen Stoff, um fest, flüssig und gasförmig zu sehen.</div>
+    </div>
+  </div>
+</section>
+
+<footer>Physik 10 · Wärmelehre · DS 1 · Animation für den Beamer</footer>
+
+<script>
+(function () {
+  "use strict";
+  var WATER = "#9cc3ee", DYE = "#1a3a8a", INK = "#111", LINE = "#cfd5dd", COLD = "#2b6cd9", HOT = "#d33";
+
+  // ---------- Tabs ----------
+  var tabs = document.querySelectorAll("nav button"), active = "t1";
+  tabs.forEach(function (b) {
+    b.addEventListener("click", function () {
+      active = b.dataset.tab;
+      tabs.forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+      document.getElementById("t1").hidden = active !== "t1";
+      document.getElementById("t2").hidden = active !== "t2";
+    });
+  });
+
+  // ---------- Teilchenkasten ----------
+  function Box(x, y, w, h, n, r, speed, seed) {
+    this.x = x; this.y = y; this.w = w; this.h = h; this.r = r; this.speed = speed; this.p = [];
+    var s = seed || 1;
+    this.rnd = function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+    var cols = Math.ceil(Math.sqrt(n * w / h)), rows = Math.ceil(n / cols), i = 0;
+    for (var a = 0; a < rows && i < n; a++) for (var b = 0; b < cols && i < n; b++, i++) {
+      var ang = this.rnd() * Math.PI * 2;
+      this.p.push({ x: x + (b + 0.5) * w / cols + (this.rnd() - 0.5) * 8, y: y + (a + 0.5) * h / rows + (this.rnd() - 0.5) * 8,
+        vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, dye: false });
+    }
+  }
+  Box.prototype.addDye = function (n) {
+    this.p = this.p.filter(function (q) { return !q.dye; });
+    var cx = this.x + this.w / 2, top = this.y + this.r + 4, k = 0;
+    for (var row = 0; k < n; row++) for (var c = 0; c < 6 && k < n; c++, k++)
+      this.p.push({ x: cx + (c - 2.5) * (this.r * 2 + 2), y: top + row * (this.r * 2 + 2), vx: 0, vy: 0, dye: true });
+  };
+  Box.prototype.step = function () {
+    var p = this.p, r = this.r, d = 2 * r, i, j, a, b, dx, dy, dist, nx, ny, va, vb, ov, v, f, ang;
+    for (i = 0; i < p.length; i++) {
+      a = p[i]; a.x += a.vx; a.y += a.vy;
+      if (a.x < this.x + r) { a.x = this.x + r; a.vx = Math.abs(a.vx); }
+      if (a.x > this.x + this.w - r) { a.x = this.x + this.w - r; a.vx = -Math.abs(a.vx); }
+      if (a.y < this.y + r) { a.y = this.y + r; a.vy = Math.abs(a.vy); }
+      if (a.y > this.y + this.h - r) { a.y = this.y + this.h - r; a.vy = -Math.abs(a.vy); }
+    }
+    for (i = 0; i < p.length; i++) for (j = i + 1; j < p.length; j++) {     // elastische Stöße gleich schwerer Teilchen
+      a = p[i]; b = p[j]; dx = b.x - a.x; dy = b.y - a.y;
+      if (Math.abs(dx) > d || Math.abs(dy) > d) continue;
+      dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist >= d || dist === 0) continue;
+      nx = dx / dist; ny = dy / dist; va = a.vx * nx + a.vy * ny; vb = b.vx * nx + b.vy * ny;
+      if (va - vb > 0) { a.vx += (vb - va) * nx; a.vy += (vb - va) * ny; b.vx += (va - vb) * nx; b.vy += (va - vb) * ny; }
+      ov = (d - dist) / 2; a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+    }
+    for (i = 0; i < p.length; i++) {                                      // Thermostat: Wasserteilchen behalten ihre Geschwindigkeit
+      a = p[i]; if (a.dye) continue;
+      v = Math.sqrt(a.vx * a.vx + a.vy * a.vy);
+      if (this.speed < 0.01) { a.vx *= 0.9; a.vy *= 0.9; continue; }
+      if (v < 0.02) { ang = this.rnd() * Math.PI * 2; a.vx = Math.cos(ang) * this.speed * 0.3; a.vy = Math.sin(ang) * this.speed * 0.3; continue; }
+      f = 1 + 0.08 * (this.speed / v - 1); a.vx *= f; a.vy *= f;
+    }
+    if (this.speed < 0.01) for (i = 0; i < p.length; i++) if (p[i].dye) { p[i].vx *= 0.9; p[i].vy *= 0.9; }
+  };
+  Box.prototype.draw = function (g, fill) {
+    g.fillStyle = fill || "#fff"; g.fillRect(this.x, this.y, this.w, this.h);
+    for (var i = 0; i < this.p.length; i++) {
+      var a = this.p[i]; g.beginPath(); g.arc(a.x, a.y, this.r, 0, Math.PI * 2);
+      g.fillStyle = a.dye ? DYE : WATER; g.fill(); g.lineWidth = 1.5; g.strokeStyle = a.dye ? "#0d1f4d" : "#5b88bd"; g.stroke();
+    }
+  };
+  Box.prototype.spread = function () {       // Anteil der Kastenhöhe, über den die Farbteilchen verteilt sind
+    var lo = 1e9, hi = -1e9, n = 0;
+    this.p.forEach(function (q) { if (q.dye) { n++; lo = Math.min(lo, q.y); hi = Math.max(hi, q.y); } });
+    return n ? (hi - lo) / this.h : 0;
+  };
+  function glass(g, b, label, sub, col) {    // Becherglas-Umriss und Beschriftung
+    g.lineWidth = 6; g.strokeStyle = INK; g.lineJoin = "round"; g.beginPath();
+    g.moveTo(b.x - 3, b.y - 70); g.lineTo(b.x - 3, b.y + b.h + 3); g.lineTo(b.x + b.w + 3, b.y + b.h + 3); g.lineTo(b.x + b.w + 3, b.y - 70); g.stroke();
+    g.fillStyle = INK; g.font = "bold 44px Arial"; g.textAlign = "center"; g.fillText(label, b.x + b.w / 2, b.y - 150);
+    g.fillStyle = col; g.font = "bold 38px Arial"; g.fillText(sub, b.x + b.w / 2, b.y - 98);
+  }
+
+  // ---------- Tab 1 ----------
+  var c1 = document.getElementById("c1"), g1 = c1.getContext("2d");
+  var cold, hot, paused = false, dropped = false, frames = 0;
+  var S1 = "Die Wasserteilchen bewegen sich ständig. Im heißen Wasser sind sie schneller.";
+  function reset1() {
+    cold = new Box(110, 250, 700, 700, 70, 17, 1.0, 7); hot = new Box(990, 250, 700, 700, 70, 17, 6.0, 13);
+    paused = false; dropped = false; frames = 0;
+    var bp = document.getElementById("b1pause"); bp.textContent = "Pause"; bp.classList.remove("on");
+    document.getElementById("s1").textContent = S1;
+  }
+  document.getElementById("b1drop").addEventListener("click", function () {
+    cold.addDye(18); hot.addDye(18); dropped = true; frames = 0;
+    document.getElementById("s1").textContent = "Beobachte: In welchem Glas verteilt sich die Farbe schneller?";
+  });
+  document.getElementById("b1pause").addEventListener("click", function () {
+    paused = !paused; this.textContent = paused ? "Weiter" : "Pause"; this.classList.toggle("on", paused);
+  });
+  document.getElementById("b1reset").addEventListener("click", reset1);
+  function draw1() {
+    g1.clearRect(0, 0, c1.width, c1.height);
+    cold.draw(g1, "#f3f8fe"); hot.draw(g1, "#fef5f3");
+    glass(g1, cold, "kaltes Wasser", "15 °C", COLD); glass(g1, hot, "heißes Wasser", "60 °C", HOT);
+  }
+
+  // ---------- Tab 2 ----------
+  // Stoffe mit Schmelz- und Siedetemperatur in °C (bei normalem Luftdruck)
+  var STOFFE = {
+    wasser:     { name: "Wasser",     tm: 0,    tb: 100,  col: "#9cc3ee", rand: "#5b88bd", fest: "Eis", gas: "Wasserdampf" },
+    alkohol:    { name: "Alkohol",    tm: -114, tb: 78,   col: "#cdbbe9", rand: "#8a72b8" },
+    stickstoff: { name: "Stickstoff", tm: -210, tb: -196, col: "#b9dcc9", rand: "#6e9f86" },
+    eisen:      { name: "Eisen",      tm: 1538, tb: 2862, col: "#c3c8d0", rand: "#7b828d" }
+  };
+  var c2 = document.getElementById("c2"), g2 = c2.getContext("2d");
+  var X0 = 90, Y0 = 110, BW = 1080, BH = 820, N = 60, R = 19, V0 = 3.2;
+  var DX = 48, DY = 42, COLS = 15, ROWS = 4;
+  var LIQ_TOP = Y0 + BH - Math.round(1.3 * N * DX * DY / BW);      // Flüssigkeit: dicht gepackt am Boden
+  var box2, T = 20, stoff = null, zustand = "frei", topCur = Y0, tick = 0;
+  var r2 = document.getElementById("r2"), bMelt = document.getElementById("bMelt"), bBoil = document.getElementById("bBoil");
+  var fmt = function (c) { return String(c).replace("-", "−"); };
+
+  function gitter() {                      // Gitterplätze des festen Stoffs, unten in der Mitte
+    var xs = X0 + (BW - ((COLS - 1) * DX + DX / 2)) / 2, out = [];
+    for (var c = 0; c < COLS; c++) for (var rw = 0; rw < ROWS; rw++)
+      out.push({ x: xs + c * DX + (rw % 2) * DX / 2, y: Y0 + BH - R - 4 - rw * DY });
+    return out;
+  }
+  function zustandBei(t) { if (!stoff) return "frei"; return t < stoff.tm ? "fest" : (t < stoff.tb ? "fluessig" : "gas"); }
+  function wechsle(neu) {                  // Übergang zwischen den Zuständen vorbereiten
+    var p = box2.p, i, ang;
+    if (neu === "fest") {
+      var sites = gitter(), idx = p.map(function (_, k) { return k; });
+      idx.sort(function (a, b) { return p[a].x - p[b].x; });         // von links nach rechts auf die Plätze verteilen
+      idx.forEach(function (k, n) { var q = p[k]; q.hx = sites[n].x; q.hy = sites[n].y; q.vx = 0; q.vy = 0; });
+    } else if (zustand === "fest") {
+      if (neu === "fluessig") topCur = LIQ_TOP - 70;                // beim Schmelzen bleibt der Stoff unten zusammen
+      for (i = 0; i < p.length; i++) { ang = box2.rnd() * Math.PI * 2; p[i].vx = Math.cos(ang) * box2.speed; p[i].vy = Math.sin(ang) * box2.speed; }
+    }
+    zustand = neu;
+  }
+  function setT(v) {
+    T = Math.max(-273, Math.min(200, Math.round(v))); r2.value = T;
+    var K = T + 273, z = zustandBei(T);
+    box2.speed = V0 * Math.sqrt(K / 293) * (z === "fluessig" ? 0.7 : 1);
+    if (z !== zustand) wechsle(z);
+    document.getElementById("t2val").textContent = fmt(T) + " °C = " + K + " K";
+    var s = document.getElementById("s2"), n;
+    if (K === 0) s.textContent = "Absoluter Nullpunkt: Die Teilchen sind zur Ruhe gekommen. Kälter geht es nicht.";
+    else if (!stoff) s.textContent = T < -150 ? "Sehr kalt: Die Teilchen bewegen sich nur noch langsam." : "Je höher die Temperatur, desto schneller bewegen sich die Teilchen.";
+    else if (z === "fest") { n = stoff.name + " ist fest" + (stoff.fest ? " (" + stoff.fest + ")" : "");
+      s.textContent = n + ": Die Teilchen schwingen an festen Plätzen." + (stoff.tm > 200 ? " " + stoff.name + " schmilzt erst bei " + fmt(stoff.tm) + " °C." : ""); }
+    else if (z === "fluessig") s.textContent = stoff.name + " ist flüssig: Die Teilchen bleiben dicht zusammen, schieben sich aber aneinander vorbei.";
+    else { n = stoff.name + " ist gasförmig" + (stoff.gas ? " (" + stoff.gas + ")" : ""); s.textContent = n + ": Die Teilchen fliegen frei durch den ganzen Raum."; }
+  }
+  function setStoff(key) {
+    stoff = key ? STOFFE[key] : null;
+    document.querySelectorAll("#t2 [data-stoff]").forEach(function (b) { b.classList.toggle("on", b.dataset.stoff === (key || "")); });
+    var inBereich = stoff && stoff.tm <= 200;
+    bMelt.hidden = bBoil.hidden = !!(stoff && !inBereich);
+    if (!stoff) { bMelt.textContent = "Eis schmilzt"; bMelt.dataset.t = 0; bBoil.textContent = "Wasser siedet"; bBoil.dataset.t = 100; }
+    else if (inBereich) { bMelt.textContent = "schmilzt bei " + fmt(stoff.tm) + " °C"; bMelt.dataset.t = stoff.tm; bBoil.textContent = "siedet bei " + fmt(stoff.tb) + " °C"; bBoil.dataset.t = stoff.tb; }
+    document.getElementById("l2").textContent = stoff
+      ? "Modell bei normalem Luftdruck. Abstände und Geschwindigkeiten sind nicht maßstäblich."
+      : "Modell: Es zeigt nur die Geschwindigkeit der Teilchen. Wähle einen Stoff, um fest, flüssig und gasförmig zu sehen.";
+    setT(T);
+  }
+  function reset2() {
+    box2 = new Box(X0, Y0, BW, BH, N, R, V0, 21); zustand = "frei"; topCur = Y0; T = 20; setStoff("");
+  }
+  r2.addEventListener("input", function () { setT(+r2.value); });
+  document.querySelectorAll("#t2 [data-t]").forEach(function (b) { b.addEventListener("click", function () { setT(+b.dataset.t); }); });
+  document.querySelectorAll("#t2 [data-stoff]").forEach(function (b) { b.addEventListener("click", function () { setStoff(b.dataset.stoff); }); });
+  document.getElementById("b2reset").addEventListener("click", reset2);
+
+  function step2() {
+    tick++;
+    var p = box2.p, i, a;
+    if (zustand === "fest") {              // schwingen um den Gitterplatz, Ausschlag wächst mit der Temperatur
+      var K = T + 273, A = Math.min(9, 8 * Math.sqrt(K / (stoff.tm + 273)));
+      for (i = 0; i < p.length; i++) {
+        a = p[i];
+        var tx = a.hx + A * Math.sin(tick * 0.31 + i * 1.7), ty = a.hy + A * Math.sin(tick * 0.27 + i * 2.3);
+        a.x += (tx - a.x) * 0.16; a.y += (ty - a.y) * 0.16;
+      }
+      topCur = Y0; box2.y = Y0; box2.h = BH; return;
+    }
+    var ziel = zustand === "fluessig" ? LIQ_TOP : Y0;   // Deckel der Flüssigkeit senkt sich, beim Verdampfen ist er sofort weg
+    topCur = ziel < topCur ? ziel : Math.min(ziel, topCur + 9);
+    box2.y = topCur; box2.h = Y0 + BH - topCur;
+    box2.step();
+  }
+  function draw2() {
+    g2.clearRect(0, 0, c2.width, c2.height);
+    g2.fillStyle = "#fafbfc"; g2.fillRect(X0, Y0, BW, BH);
+    var col = stoff ? stoff.col : WATER, rand = stoff ? stoff.rand : "#5b88bd", p = box2.p, i;
+    for (i = 0; i < p.length; i++) {
+      g2.beginPath(); g2.arc(p[i].x, p[i].y, R, 0, Math.PI * 2); g2.fillStyle = col; g2.fill(); g2.lineWidth = 1.5; g2.strokeStyle = rand; g2.stroke();
+    }
+    g2.lineWidth = 6; g2.strokeStyle = INK; g2.strokeRect(X0 - 3, Y0 - 3, BW + 6, BH + 6);
+    if (stoff) {                           // Beschriftung: Stoff und Zustand
+      var z = { fest: "fest", fluessig: "flüssig", gas: "gasförmig" }[zustand];
+      g2.fillStyle = INK; g2.textAlign = "left"; g2.font = "bold 46px Arial"; g2.fillText(stoff.name + ": " + z, X0 + 28, Y0 + 66);
+    }
+    // Thermometer mit zwei Skalen: links °C, rechts K
+    var tx = 1440, top = 110, bot = 930, Y = function (c) { return bot - (c + 273) / 473 * (bot - top); };
+    g2.fillStyle = "#fff"; g2.strokeStyle = INK; g2.lineWidth = 4; g2.fillRect(tx - 22, top - 20, 44, bot - top + 40); g2.strokeRect(tx - 22, top - 20, 44, bot - top + 40);
+    g2.fillStyle = T > 40 ? HOT : COLD; g2.fillRect(tx - 14, Y(T), 28, bot - Y(T) + 14);
+    g2.font = "bold 34px Arial"; g2.fillStyle = INK; g2.textAlign = "right"; g2.fillText("°C", tx - 40, top - 40); g2.textAlign = "left"; g2.fillText("K", tx + 40, top - 40);
+    g2.font = "30px Arial"; g2.lineWidth = 3;
+    [-273, -200, -100, 0, 100, 200].forEach(function (c) {
+      var y = Y(c); g2.beginPath(); g2.moveTo(tx - 34, y); g2.lineTo(tx - 22, y); g2.moveTo(tx + 22, y); g2.lineTo(tx + 34, y); g2.stroke();
+      g2.textAlign = "right"; g2.fillText(fmt(c), tx - 42, y + 10);
+      g2.textAlign = "left"; g2.fillText(String(c + 273), tx + 42, y + 10);
+    });
+    g2.font = "bold 30px Arial"; g2.textAlign = "center";
+    g2.fillText("absoluter Nullpunkt", tx, bot + 70);
+    if (stoff && stoff.tm <= 200) {        // Marken für Schmelz- und Siedetemperatur
+      var marken = [[stoff.tm, "schmilzt"], [stoff.tb, "siedet"]], eng = Math.abs(Y(stoff.tb) - Y(stoff.tm)) < 34;
+      marken.forEach(function (m, k) {
+        var y = Y(m[0]), ty = y + (eng ? (k ? -14 : 30) : 10);
+        g2.strokeStyle = INK; g2.lineWidth = 3; g2.beginPath(); g2.moveTo(tx + 108, y); g2.lineTo(tx + 140, y); g2.lineTo(tx + 152, ty - 10); g2.stroke();
+        g2.beginPath(); g2.moveTo(tx - 22, y); g2.lineTo(tx + 22, y); g2.stroke();
+        g2.fillStyle = INK; g2.font = "bold 30px Arial"; g2.textAlign = "left"; g2.fillText(m[1], tx + 158, ty);
+      });
+    }
+  }
+
+  function loop() {
+    if (active === "t1") { if (!paused) { cold.step(); hot.step(); if (dropped) frames++; } draw1();
+      if (dropped && !paused && frames % 30 === 0 && hot.spread() > 0.85 && cold.spread() < 0.6)
+        document.getElementById("s1").textContent = "Im heißen Wasser ist die Farbe schon verteilt, im kalten noch nicht.";
+    } else { step2(); draw2(); }
+    requestAnimationFrame(loop);
+  }
+  reset1(); reset2(); loop();
+})();
+</script>
+<!--uebersicht--><a href="../../../../index.html#klasse-10" id="__uebs_link" aria-label="Zur Übersicht (verlässt die Lernumgebung)" style="position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:2147483000;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;background:#556079;color:#E6EAF2;border:1px solid rgba(255,255,255,.2);font:600 13px/1 Arial,Helvetica,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none">&larr;&nbsp;Übersicht</a>
+<div id="__uebs_box" role="dialog" aria-modal="true" aria-labelledby="__uebs_titel" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483001;background:rgba(10,18,36,.62);align-items:center;justify-content:center;padding:16px;font:18px/1.45 Arial,Helvetica,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none"><div style="background:#fff;color:#111;max-width:440px;width:100%;border-radius:16px;padding:20px 22px;border:4px solid #D97706;box-shadow:0 8px 32px rgba(0,0,0,.45)"><p id="__uebs_titel" style="margin:0 0 8px;font-weight:700;font-size:21px">Achtung: Lernumgebung verlassen?</p><p style="margin:0 0 16px">Wenn du jetzt zur Übersicht gehst, verlässt du diese Lernumgebung. Dein aktueller Stand kann dabei verloren gehen.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" id="__uebs_bleiben" style="min-height:52px;padding:0 20px;font:700 18px Arial,Helvetica,sans-serif;border:3px solid #1B2A4A;border-radius:12px;background:#1B2A4A;color:#fff;touch-action:manipulation">Hier bleiben</button><button type="button" id="__uebs_gehen" style="min-height:52px;padding:0 20px;font:700 18px Arial,Helvetica,sans-serif;border:3px solid #1B2A4A;border-radius:12px;background:#fff;color:#1B2A4A;touch-action:manipulation">Trotzdem zur Übersicht</button></div></div></div>
+<script>(function(){var l=document.getElementById('__uebs_link'),b=document.getElementById('__uebs_box'),s=document.getElementById('__uebs_bleiben'),g=document.getElementById('__uebs_gehen');if(!l||!b)return;function zu(){b.style.display='none';l.focus();}l.addEventListener('click',function(e){e.preventDefault();b.style.display='flex';s.focus();});s.addEventListener('click',zu);g.addEventListener('click',function(){location.href=l.getAttribute('href');});b.addEventListener('pointerdown',function(e){if(e.target===b)zu();});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&b.style.display!=='none')zu();});})();</script><!--/uebersicht-->
+</body>
+</html>
