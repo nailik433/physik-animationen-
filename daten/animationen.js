@@ -166,6 +166,16 @@ window.PHYSIK = {
     },
     {
       fach: 'Mathematik',
+      klasse: 6,
+      thema: 'Brüche',
+      titel: 'Erweitern und Kürzen: verfeinern und vergröbern',
+      beschreibung: 'Lernpfad: Brüche gleichwertig machen – Schokoriegel, Rechteck, Kreis und Zahlenstrahl verfeinern (erweitern) und wieder vergröbern (kürzen), mit Aufgaben zum Mitmachen.',
+      datei: 'animationen/mathematik/klasse-6/brueche/erweitern-und-kuerzen/index.html',
+      icon: '🍫',
+      tags: ['Brüche', 'erweitern', 'kürzen', 'verfeinern', 'vergröbern', 'gleichwertige Brüche', 'Lernpfad']
+    },
+    {
+      fach: 'Mathematik',
       klasse: 7,
       thema: 'Geometrie',
       titel: 'Besondere Linien im Dreieck',
