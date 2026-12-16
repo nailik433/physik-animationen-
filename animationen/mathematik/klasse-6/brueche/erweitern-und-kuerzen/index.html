@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Erweitern und Kürzen – Lernpfad</title>
+<style>
+:root {
+  --bg: #F2F5F9; --surface: #FFFFFF; --surface-2: #E7EDF5; --ink: #16213E; --muted: #536079;
+  --line: #C6D1E0; --accent: #FFC145; --accent-ink: #16213E; --blue: #2D5F8B; --red: #C0392B;
+  --green: #2E7D32; --head: #16213E; --on-head: #F6F8FB; --on-head-muted: #A9B6CC;
+  --z: #A8550A; --zf: #F4B45F; --cell: #FFFFFF; --k: var(--green); --n: var(--blue);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius: 12px; --base: 18px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E1524; --surface: #162036; --surface-2: #1D2A44; --ink: #E8EDF5; --muted: #9DAAC0;
+    --line: #2E3D5A; --blue: #84B1DE; --red: #F07A6C; --green: #74C383; --head: #0A1020;
+    --on-head: #F2F5F9; --on-head-muted: #8E9BB3; --z: #FFB866; --zf: #B9701F; --cell: #0E1524;
+  }
+}
+html.beamer { --base: 24px; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 90px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--base)/1.55 var(--font);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+button, input { font: inherit; color: inherit; touch-action: manipulation; }
+
+.top { position: sticky; top: 0; z-index: 20; background: var(--head); color: var(--on-head);
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px; }
+.top-inner { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.brand { display: flex; flex-direction: column; min-width: 0; flex: 1 1 0; }
+.brand-title { font-weight: 700; font-size: 1.05em; line-height: 1.2; }
+.brand-sub { color: var(--on-head-muted); font-size: .8em; }
+.tools { display: flex; gap: 6px; flex: 0 0 auto; }
+@media (max-width: 600px) { .tools { display: none; } .brand-sub { display: none; } }
+.tool { min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--on-head-muted);
+  background: transparent; color: var(--on-head); cursor: pointer; font-size: .85em; }
+.tool[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chapnav { flex: 1 1 100%; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.chapnav button { flex: 0 0 auto; min-height: 40px; padding: 4px 12px; border-radius: 999px; border: 1px solid transparent;
+  background: rgba(255,255,255,.08); color: var(--on-head); cursor: pointer; font-size: .8em; white-space: nowrap; }
+.chapnav button.seen::after { content: " ✓"; color: var(--accent); }
+.chapnav button[aria-current="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
+.chapter { display: grid; gap: 18px; }
+.kicker { color: var(--blue); font-weight: 700; font-size: .8em; text-transform: uppercase; letter-spacing: .04em; }
+h1 { font-size: 2em; line-height: 1.15; margin: 4px 0 0; }
+h2 { font-size: 1.5em; line-height: 1.2; margin: 4px 0 0; }
+h1:focus, h2:focus { outline: none; }
+.leitfrage { font-size: 1.2em; font-weight: 700; color: var(--blue); margin: 0; }
+.lead { margin: 0; color: var(--muted); }
+.cols { display: grid; gap: 18px; }
+@media (min-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; } }
+.text { display: grid; gap: 12px; align-content: start; }
+.text p { margin: 0; }
+.side { display: grid; gap: 18px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; min-width: 0; }
+.panel-title { font-weight: 700; margin-bottom: 8px; }
+.caption { color: var(--muted); font-size: .85em; margin: 8px 0 0; }
+.watch { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); font-size: .92em; }
+.merke { border-left: 6px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; padding: 12px 16px; }
+.merke .tag, .stolper .tag { display: block; font-weight: 700; font-size: .8em; text-transform: uppercase; margin-bottom: 4px; }
+.stolper { border-left: 6px solid var(--red); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; padding: 12px 16px; }
+.steps { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 4px; }
+.step .num { font-weight: 700; color: var(--blue); }
+.toc { display: grid; gap: 6px; }
+.toc button { text-align: left; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; }
+.task { display: flex; gap: 12px; align-items: flex-start; border: 2px dashed var(--blue); border-radius: var(--radius); padding: 14px 16px; background: var(--surface); }
+.task svg { flex: 0 0 auto; }
+.pager { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; }
+.btn { min-height: 48px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 600; }
+.btn.primary { background: var(--blue); color: var(--surface); border-color: var(--blue); }
+.btn.small { min-height: 44px; padding: 6px 14px; font-size: .9em; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+input[type=range] { width: 100%; min-height: 44px; accent-color: var(--blue); }
+.figwrap svg { width: 100%; height: auto; display: block; }
+.scrollx { overflow-x: auto; }
+.scrollx svg { width: 100%; min-width: 520px; height: auto; display: block; }
+.msg { margin: 10px 0 0; min-height: 3.1em; }
+.stepbox { border: 2px solid var(--blue); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; background: var(--surface-2); display: grid; gap: 8px; }
+.st-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; color: var(--blue); font-size: .8em; text-transform: uppercase; letter-spacing: .04em; }
+.dots { display: inline-flex; gap: 5px; }
+.dots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--blue); }
+.dots i.d { background: var(--blue); }
+.st-do { margin: 0; font-size: 1.1em; font-weight: 600; }
+.st-ab { margin: 0; padding: 6px 10px; border: 2px dashed var(--blue); border-radius: 10px; background: var(--surface); }
+.st-ok { color: var(--green); font-weight: 700; white-space: nowrap; }
+.stepbox .row { margin-top: 0; justify-content: space-between; }
+.stepbox .merke { background: var(--surface); }
+.btn:disabled { opacity: .4; cursor: default; }
+.talk { display: grid; gap: 4px; }
+.say { display: flex; gap: 12px; align-items: flex-end; }
+.say.r { flex-direction: row-reverse; }
+.who { flex: 0 0 auto; display: grid; justify-items: center; font-size: .75em; line-height: 1.2; font-weight: 700; }
+.who svg { display: block; width: 5em; height: 5em; }
+.face { fill: #FFD98A; stroke: #16213E; stroke-width: 2; }
+.bubble { position: relative; background: var(--surface); border: 2px solid var(--blue); border-radius: 14px; padding: 8px 14px; margin-bottom: 1.4em; }
+.bubble::after { content: ""; position: absolute; bottom: 12px; left: -9px; width: 14px; height: 14px; background: var(--surface);
+  border-left: 2px solid var(--blue); border-bottom: 2px solid var(--blue); transform: rotate(45deg); }
+.say.r .bubble::after { left: auto; right: -9px; border: 0; border-right: 2px solid var(--blue); border-top: 2px solid var(--blue); }
+.reveal-body { margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--surface-2); }
+
+/* Brüche, Rechnung, Bedienung */
+.fr { display: inline-flex; flex-direction: column; text-align: center; vertical-align: middle; font-weight: 700; line-height: 1.2; margin: 0 .1em; }
+.fr .z { border-bottom: .11em solid var(--ink); padding: 0 .3em; color: var(--z); }
+.fr .n { padding: 0 .3em; color: var(--n); }
+.fr.plain { font-size: .82em; }
+.fr.plain .z, .fr.plain .n { color: inherit; }
+.k { color: var(--k); font-style: normal; font-weight: 700; }
+.cz { color: var(--z); } .cn { color: var(--n); } .nw { white-space: nowrap; }
+.warn { color: var(--red); font-weight: 700; } .good { color: var(--green); font-weight: 700; }
+.calc { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3em; font-size: 1.6em; min-height: 2.7em; font-weight: 700; }
+.eq { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.eq i { font-size: .55em; }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 10px; }
+.stp { display: inline-flex; align-items: center; gap: 6px; }
+.lbl { font-size: .85em; color: var(--muted); }
+.stp b { min-width: 1.5em; text-align: center; font-size: 1.15em; }
+.stp button, .seg button, .chips button { min-width: 44px; min-height: 44px; padding: 4px 10px; border-radius: 10px;
+  border: 2px solid var(--line); background: var(--surface-2); cursor: pointer; font-weight: 700; }
+.seg, .chips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.seg button[aria-pressed="true"], .chips button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--surface); }
+.reps { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin-top: 12px; }
+.reps figure { margin: 0; background: var(--surface-2); border-radius: 10px; padding: 8px; min-width: 0; }
+.reps .wide { grid-column: 1 / -1; }
+.reps svg { width: 100%; height: auto; display: block; }
+figcaption { font-size: .75em; color: var(--muted); text-align: center; }
+.sum { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.sum h3 { margin: 0 0 6px; font-size: 1.1em; }
+.sum ul { margin: 8px 0 0; padding-left: 1.1em; display: grid; gap: 6px; }
+.fr input, .hole { width: 2.6em; min-height: 42px; text-align: center; border: 2px solid var(--blue); border-radius: 8px;
+  background: var(--surface); margin: 4px; font-weight: 700; }
+
+/* SVG */
+svg text { font-family: var(--font); }
+.cell { fill: var(--cell); } .cell.on { fill: var(--zf); }
+.ben { fill-opacity: .8; }
+.ln { stroke: var(--ink); stroke-width: 3; fill: none; }
+.cut { stroke: var(--k); stroke-width: 2.5; fill: none; }
+.frame { fill: none; stroke: var(--ink); stroke-width: 3; }
+.gone { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 2 6; opacity: .7; fill: none; }
+.bad { fill: none; stroke: var(--red); stroke-width: 5; }
+.hit { fill: transparent; cursor: pointer; } .tap { cursor: pointer; }
+.tap:focus-visible, .hit:focus-visible { outline: 3px solid var(--blue); }
+.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .6s ease forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.lb { fill: var(--ink); font-size: 15px; font-weight: 700; } .lb.dim { fill: var(--muted); font-weight: 400; }
+.pt { fill: var(--red); stroke: var(--surface); stroke-width: 2; }
+.guide { stroke: var(--red); stroke-width: 2; stroke-dasharray: 4 4; fill: none; }
+.slide { transition: transform 1.2s ease; }
+.shade { fill: var(--zf); opacity: .3; pointer-events: none; }
+.ruler { stroke: var(--red); stroke-width: 3; pointer-events: none; }
+.handle { fill: var(--red); stroke: var(--surface); stroke-width: 3; cursor: ew-resize; touch-action: none; }
+.wall { stroke: var(--ink); stroke-width: 1.5; }
+
+.term { background: none; border: none; padding: 0; color: var(--blue); text-decoration: underline dotted 2px;
+  text-underline-offset: 3px; cursor: pointer; font-weight: 600; }
+#gloss { position: fixed; z-index: 30; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: min(560px, calc(100% - 24px)); background: var(--surface); border: 2px solid var(--blue); border-radius: var(--radius);
+  padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+#gloss p { margin: 0 0 10px; }
+.quiz { display: grid; gap: 12px; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.q-text { font-weight: 700; margin: 0 0 8px; }
+.q-opts { display: grid; gap: 6px; }
+.q-opt { text-align: left; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface-2); cursor: pointer; }
+.q-opt.ok { border-color: var(--green); }
+.q-opt.no { border-color: var(--red); }
+.q-fb { margin: 8px 0 0; }
+.score { font-weight: 700; font-size: 1.1em; }
+footer { max-width: 1180px; margin: 0 auto; color: var(--muted); font-size: .8em; padding: 0 16px 40px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  .draw { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <span class="brand-title">Erweitern und Kürzen</span>
+      <span class="brand-sub">Mathematik 6 · Brüche · Lernpfad</span>
+    </div>
+    <div class="tools">
+      <button class="tool" id="beamerBtn" aria-pressed="false" title="Größere Schrift für den Beamer">Beamer</button>
+      <button class="tool" id="fullBtn" hidden>Vollbild</button>
+    </div>
+    <nav class="chapnav" id="chapnav" aria-label="Kapitel"></nav>
+  </div>
+</header>
+
+<main>
+<!-- ================= START ================= -->
+<section class="chapter" id="start" data-label="Start">
+  <div>
+    <div class="kicker">Lernpfad · Brüche</div>
+    <h1 tabindex="-1">Erweitern und Kürzen</h1>
+  </div>
+  <p class="leitfrage">Wie kann ein Bruch anders heißen und trotzdem gleich viel bedeuten?</p>
+  <p class="lead">Ihr schneidet, radiert und schiebt. So findet ihr heraus, was Erweitern und Kürzen bedeuten.</p>
+  <div class="steps">
+    <div class="step"><span class="num">1 · Lesen</span><span>Lest immer nur einen Schritt.</span></div>
+    <div class="step"><span class="num">2 · Tun</span><span>Macht genau das, was im Schritt steht.</span></div>
+    <div class="step"><span class="num">3 · Schreiben</span><span>Der Stift ✎ zeigt: Jetzt aufs Arbeitsblatt schreiben.</span></div>
+    <div class="step"><span class="num">4 · Weiter</span><span>Tippt erst dann auf „Weiter“.</span></div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Kapitel</div>
+    <div class="toc" id="toc"></div>
+    <p class="caption">Zeit: ca. 45 Minuten. <span aria-label="Stern">★</span> = Zusatz für Schnelle.</p>
+  </div>
+  <div class="pager"><span></span><button class="btn primary" data-go="k1">Los geht's: Kapitel 1 →</button></div>
+</section>
+
+<!-- ================= KAPITEL 1 ================= -->
+<section class="chapter" id="k1" data-label="Gleich viel?" hidden>
+  <div>
+    <div class="kicker">Kapitel 1 · Einstieg</div>
+    <h2 tabindex="-1">Wer hat mehr Schokolade gegessen?</h2>
+  </div>
+  <div class="cols">
+    <div class="text">
+      <p>Zwei gleich große Tafeln Schokolade:</p>
+      <div class="talk"><div class="say" data-who="Mia">Ich habe 3 von 4 Riegeln gegessen.</div><div class="say r" data-who="Ben">Ich habe 9 von 12 Stückchen gegessen. 9 ist mehr als 3. Ich hatte mehr!</div></div>
+      
+      
+      <p><b>Hat Ben recht?</b></p>
+    </div>
+    <div class="panel">
+      <div class="stepbox" id="st-k1" aria-live="polite"></div>
+      <div class="figwrap"><svg id="s1" viewBox="0 0 560 215" role="img" aria-label="Links Mias Tafel: 4 Riegel, 3 gefärbt. Rechts Bens Tafel: 12 Stückchen, 9 gefärbt."></svg></div>
+      <p class="caption">Gefärbt = gegessen.</p>
+      <div class="ctl"><span class="lbl">Mehr gegessen hat</span><div class="seg" id="vote"></div></div>
+      <div class="row" data-from="2"><button class="btn small primary" id="overlay" aria-pressed="false">Tafeln übereinanderlegen</button></div>
+      <div class="reveal-body fx" id="r1" hidden>Die gefärbten Flächen sind gleich groß. Beide haben <b>gleich viel</b> gegessen: 3/4 = 9/12. Solche Brüche heißen <button class="term" data-t="gleichwertig">gleichwertig</button>.</div>
+    </div>
+  </div>
+  <div class="task">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 25 L7 18 L20 5 L25 10 L12 23 Z M18 7 L23 12" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div><b>Arbeitsblatt: Aufgabe 1</b><br>Alle Schritte fertig? Dann ist diese Aufgabe ausgefüllt.</div>
+  </div>
+  <div class="pager"><button class="btn" data-go="start">← Start</button><button class="btn primary" data-go="k2">Weiter: Verfeinern →</button></div>
+</section>
+
+<!-- ================= KAPITEL 2 ================= -->
+<section class="chapter" id="k2" data-label="Verfeinern" hidden>
+  <div>
+    <div class="kicker">Kapitel 2 · Handeln und Bild</div>
+    <h2 tabindex="-1">Verfeinern: Aus jedem Stück werden mehrere</h2>
+  </div>
+  <div class="cols">
+    <div class="text">
+      <p class="fx">3 Riegel, 2 sind gefärbt. Das ist der <span class="nw"><button class="term" data-t="Anteil">Anteil</button> 2/3.</span></p>
+      <div class="talk"><div class="say" data-who="Ben">Ich schneide nur einen Riegel.</div><div class="say r" data-who="Mia">Geht das? Probiert es aus!</div></div>
+      
+      
+    </div>
+    <div class="panel">
+      <div class="stepbox" id="st-k2" aria-live="polite"></div>
+      <div class="figwrap"><svg id="s2" viewBox="0 0 560 250" role="img" aria-label="Tafel aus Riegeln. Jeder Riegel kann angetippt und geschnitten werden."></svg></div>
+      <p class="caption">Riegel antippen = schneiden. Noch einmal antippen = kleben.</p>
+      <div class="ctl" data-from="3"><span class="lbl">Messer: Riegel in</span><div class="seg" id="k2m"></div><span class="lbl">Teile</span></div>
+      <div class="row"><button class="btn small primary" id="k2all" data-from="2">Alle Riegel schneiden</button><button class="btn small" id="k2glue" data-from="2">Zusammenkleben</button><button class="btn small" id="k2play" data-from="6" aria-pressed="false">▶ Abspielen</button></div>
+      <div class="ctl" data-from="6"><div id="k2z"></div><div id="k2n"></div></div>
+      <p class="msg" id="k2out" aria-live="polite"></p>
+      
+    </div>
+  </div>
+  <div class="task">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 25 L7 18 L20 5 L25 10 L12 23 Z M18 7 L23 12" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div><b>Arbeitsblatt: Aufgabe 2a bis 2c</b><br>Alle Schritte fertig? Dann ist diese Aufgabe ausgefüllt.</div>
+  </div>
+  <div class="pager"><button class="btn" data-go="k1">← Kapitel 1</button><button class="btn primary" data-go="k3">Weiter: Erweitern →</button></div>
+</section>
+
+<!-- ================= KAPITEL 3 ================= -->
+<section class="chapter" id="k3" data-label="Erweitern" hidden>
+  <div>
+    <div class="kicker">Kapitel 3 · Vom Bild zur Rechnung</div>
+    <h2 tabindex="-1">Erweitern: So schreibt man das Verfeinern auf</h2>
+  </div>
+  <div class="cols">
+    <div class="text">
+      <p>Jeden Riegel in 3 Teile schneiden: Es gibt 3-mal so viele Stücke. Auch 3-mal so viele gefärbte.</p>
+      <p>In der Rechnung: <button class="term" data-t="Zähler">Zähler</button> mal 3 und <button class="term" data-t="Nenner">Nenner</button> mal 3. Das heißt <button class="term" data-t="Erweitern">Erweitern</button> mit 3. Die 3 ist die <button class="term" data-t="Erweiterungszahl">Erweiterungszahl</button>.</p>
+      
+      
+      
+    </div>
+    <div class="side">
+      <div class="panel">
+        <div class="stepbox" id="st-k3" aria-live="polite"></div>
+        <div class="calc" id="k3calc" aria-live="polite"></div>
+        <div class="ctl"><span class="lbl">Erweiterungszahl</span><div class="seg" id="k3k"></div></div>
+        <div class="ctl" data-from="3"><div id="k3z"></div><div id="k3n"></div></div>
+        <div class="reps">
+          <figure><svg id="k3r" viewBox="0 0 260 180" role="img" aria-label="Rechteck"></svg><figcaption>Rechteck</figcaption></figure>
+          <figure><svg id="k3c" viewBox="0 0 260 180" role="img" aria-label="Kreis"></svg><figcaption>Kreis</figcaption></figure>
+          <figure class="wide"><svg id="k3l" viewBox="0 0 560 130" role="img" aria-label="Streifen über einem Zahlenstrahl von 0 bis 1"></svg><figcaption>Streifen und Zahlenstrahl</figcaption></figure>
+        </div>
+        <p class="msg" id="k3out"></p>
+        
+      </div>
+      <div class="panel" data-from="4">
+        <div class="panel-title">Test: mal oder plus?</div>
+        <div class="ctl"><span class="lbl">Oben und unten</span><div class="seg" id="k3op"></div></div>
+        <div class="figwrap"><svg id="k3p" viewBox="0 0 560 120" role="img" aria-label="Zwei Streifen im Vergleich: vorher und nachher"></svg></div>
+        <p class="msg" id="k3pout" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+  <div class="task">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 25 L7 18 L20 5 L25 10 L12 23 Z M18 7 L23 12" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div><b>Arbeitsblatt: Aufgabe 3a bis 3c</b><br>Alle Schritte fertig? Dann ist diese Aufgabe ausgefüllt.</div>
+  </div>
+  <div class="pager"><button class="btn" data-go="k2">← Kapitel 2</button><button class="btn primary" data-go="k4">Weiter: Vergröbern →</button></div>
+</section>
+
+<!-- ================= KAPITEL 4 ================= -->
+<section class="chapter" id="k4" data-label="Vergröbern" hidden>
+  <div>
+    <div class="kicker">Kapitel 4 · Handeln und Bild</div>
+    <h2 tabindex="-1">Vergröbern: Aus mehreren Stücken wird eines</h2>
+  </div>
+  <div class="cols">
+    <div class="text">
+      <p class="fx">Jetzt rückwärts: 12 Stücke, 8 sind gefärbt. Das ist 8/12.</p>
+      <p>Radiert Linien weg. Die Stücke werden größer. Das heißt <button class="term" data-t="Vergröbern">Vergröbern</button>.</p>
+      
+      
+    </div>
+    <div class="panel">
+      <div class="stepbox" id="st-k4" aria-live="polite"></div>
+      <div class="ctl" data-from="5"><span class="lbl">Bruch</span><div class="chips" id="k4pre"></div></div>
+      <div class="scrollx"><svg id="s4" viewBox="0 0 600 110" role="img" aria-label="Streifen aus gleich großen Stücken. Die Linien dazwischen können angetippt und wegradiert werden."></svg></div>
+      <p class="caption">Linie antippen = wegradieren. Noch einmal antippen = zurückholen.</p>
+      <div class="ctl" data-from="2"><span class="lbl">Immer</span><div class="seg" id="k4g"></div><span class="lbl">Stücke zusammenfassen</span></div>
+      <div class="row"><button class="btn small" id="k4reset">Alle Linien zurück</button><div id="k4z" data-from="5"></div><div id="k4n" data-from="5"></div></div>
+      <p class="msg" id="k4out" aria-live="polite"></p>
+      
+    </div>
+  </div>
+  <div class="task">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 25 L7 18 L20 5 L25 10 L12 23 Z M18 7 L23 12" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div><b>Arbeitsblatt: Aufgabe 4a und 4b</b><br>Alle Schritte fertig? Dann ist diese Aufgabe ausgefüllt.</div>
+  </div>
+  <div class="pager"><button class="btn" data-go="k3">← Kapitel 3</button><button class="btn primary" data-go="k5">Weiter: Kürzen →</button></div>
+</section>
+
+<!-- ================= KAPITEL 5 ================= -->
+<section class="chapter" id="k5" data-label="Kürzen" hidden>
+  <div>
+    <div class="kicker">Kapitel 5 · Vom Bild zur Rechnung</div>
+    <h2 tabindex="-1">Kürzen: So schreibt man das Vergröbern auf</h2>
+  </div>
+  <div class="cols">
+    <div class="text">
+      
+      <p>Immer 4 Stücke werden zu einem. In der Rechnung: Zähler durch 4 und Nenner durch 4. Das heißt <button class="term" data-t="Kürzen">Kürzen</button> mit 4. Die 4 ist die <button class="term" data-t="Kürzungszahl">Kürzungszahl</button>.</p>
+      
+      
+      
+      
+    </div>
+    <div class="panel">
+      <div class="stepbox" id="st-k5" aria-live="polite"></div>
+      <div class="ctl" data-from="3"><span class="lbl">Bruch</span><div class="chips" id="k5pre"></div></div>
+      <div class="calc" id="k5calc" aria-live="polite"></div>
+      <div class="scrollx"><svg id="s5" viewBox="0 0 600 80" role="img" aria-label="Streifen zum aktuellen Bruch"></svg></div>
+      <div class="ctl"><span class="lbl">Kürzen mit</span><div class="seg" id="k5k"></div></div>
+      <div class="row"><button class="btn small" id="k5back">Schritt zurück</button><button class="btn small" data-reveal="r5" data-from="4" aria-expanded="false">Teiler anzeigen</button><div id="k5z" data-from="5"></div><div id="k5n" data-from="5"></div></div>
+      <div class="reveal-body" id="r5" hidden></div>
+      <p class="msg" id="k5out" aria-live="polite"></p>
+      
+    </div>
+  </div>
+  <div class="task">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 25 L7 18 L20 5 L25 10 L12 23 Z M18 7 L23 12" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div><b>Arbeitsblatt: Aufgabe 5a und 5b</b><br>Alle Schritte fertig? Dann ist diese Aufgabe ausgefüllt.</div>
+  </div>
+  <div class="pager"><button class="btn" data-go="k4">← Kapitel 4</button><button class="btn primary" data-go="k6">Weiter: Viele Namen →</button></div>
+</section>
+
+<!-- ================= KAPITEL 6 ================= -->
+<section class="chapter" id="k6" data-label="Viele Namen" hidden>
+  <div>
+    <div class="kicker">Kapitel 6 · Alles zusammen</div>
+    <h2 tabindex="-1">Ein Anteil hat viele Namen</h2>
+  </div>
+  <div class="cols">
+    <div class="text">
+      <p>Alle Streifen sind gleich lang. Nur die Einteilung ist anders.</p>
+      
+      
+      
+    </div>
+    <div class="panel">
+      <div class="stepbox" id="st-k6" aria-live="polite"></div>
+      <div class="scrollx"><svg id="s6" viewBox="0 0 640 362" role="img" aria-label="Bruchmauer: Streifen mit Ganzen, Halben, Dritteln bis Zwölfteln, darunter ein Zahlenstrahl. Ein Lineal zeigt, welche Brüche an derselben Stelle liegen."></svg></div>
+      <label class="lbl" for="k6sl" data-from="2">Lineal schieben</label>
+      <input type="range" id="k6sl" data-from="2" min="0" max="10" step="1" value="0">
+      <div class="ctl" data-from="4"><span class="lbl">Springe zu</span><div class="chips" id="k6jump"></div></div>
+      <p class="msg" id="k6out" aria-live="polite"></p>
+      
+    </div>
+  </div>
+  <div class="task">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 25 L7 18 L20 5 L25 10 L12 23 Z M18 7 L23 12" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div><b>Arbeitsblatt: Aufgabe 6a und 6b</b><br>Alle Schritte fertig? Dann ist diese Aufgabe ausgefüllt.</div>
+  </div>
+  <div class="pager"><button class="btn" data-go="k5">← Kapitel 5</button><button class="btn primary" data-go="k7">Weiter: ★ Trainer →</button></div>
+</section>
+
+<!-- ================= KAPITEL 7 ================= -->
+<section class="chapter" id="k7" data-label="★ Trainer" hidden>
+  <div>
+    <div class="kicker">Kapitel 7 · Zusatz ★</div>
+    <h2 tabindex="-1">Trainer: Erweitern und Kürzen üben</h2>
+  </div>
+  <div class="cols">
+    <div class="text">
+      <p>Immer neue Aufgaben. Das Bild hilft euch.</p>
+      
+      <p>Schafft ihr 5 richtige hintereinander?</p>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Aufgabe</div>
+      <div class="calc" id="t7q"></div>
+      <div class="row"><button class="btn small primary" id="t7check">Prüfen</button><button class="btn small" id="t7pic" aria-pressed="false">Bild zeigen</button><button class="btn small" id="t7next">Neue Aufgabe</button></div>
+      <div class="figwrap" id="t7wrap" hidden><svg id="s7" viewBox="0 0 560 120" role="img" aria-label="Zwei Streifen als Hilfe"></svg></div>
+      <p class="msg" id="t7fb" aria-live="polite"></p>
+      <p class="score" id="t7stat"></p>
+      <p class="caption">Nichts davon wird gespeichert.</p>
+    </div>
+  </div>
+  <div class="task">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 25 L7 18 L20 5 L25 10 L12 23 Z M18 7 L23 12" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div><b>Arbeitsblatt: Aufgabe 7 ★</b><br>Löst mindestens 8 Aufgaben. Notiert eure beste Serie. Löst die Knobelaufgabe.</div>
+  </div>
+  <div class="pager"><button class="btn" data-go="k6">← Kapitel 6</button><button class="btn primary" data-go="k8">Weiter: Selbstcheck →</button></div>
+</section>
+
+<!-- ================= KAPITEL 8 ================= -->
+<section class="chapter" id="k8" data-label="Selbstcheck" hidden>
+  <div>
+    <div class="kicker">Kapitel 8 · Zum Abschluss</div>
+    <h2 tabindex="-1">Was habt ihr herausgefunden?</h2>
+  </div>
+  <p class="leitfrage">Ein Bruch kann anders heißen und trotzdem gleich viel bedeuten. Nur die Einteilung ändert sich.</p>
+  <div class="sum">
+    <div class="panel">
+      <h3>Erweitern = Verfeinern</h3>
+      <div class="figwrap"><svg id="sum1" viewBox="0 0 560 120" role="img" aria-label="Streifen mit 2 von 3 Stücken, darunter derselbe Streifen mit 4 von 6 Stücken"></svg></div>
+      <ul>
+        <li><b>Handeln:</b> jedes Stück gleich oft schneiden</li>
+        <li><b>Bild:</b> mehr und kleinere Stücke, gleiche Fläche</li>
+        <li class="fx"><b>Rechnung:</b> Zähler und Nenner mal dieselbe Zahl: 2/3 = 4/6</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Kürzen = Vergröbern</h3>
+      <div class="figwrap"><svg id="sum2" viewBox="0 0 560 120" role="img" aria-label="Streifen mit 6 von 8 Stücken, darunter derselbe Streifen mit 3 von 4 Stücken"></svg></div>
+      <ul>
+        <li><b>Handeln:</b> immer gleich viele Stücke zusammenfassen</li>
+        <li><b>Bild:</b> weniger und größere Stücke, gleiche Fläche</li>
+        <li class="fx"><b>Rechnung:</b> Zähler und Nenner durch dieselbe Zahl: 6/8 = 3/4</li>
+      </ul>
+    </div>
+  </div>
+  <h2>Selbstcheck</h2>
+  <p class="lead">Tippt eine Antwort an. Nichts davon wird gespeichert.</p>
+  <div class="quiz" id="quiz"></div>
+  <div class="panel row" style="justify-content:space-between;margin:0">
+    <span class="score" id="score" aria-live="polite"></span>
+    <button class="btn small" id="quizReset">Neu starten</button>
+  </div>
+  <div class="task">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 25 L7 18 L20 5 L25 10 L12 23 Z M18 7 L23 12" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    <div><b>Arbeitsblatt: Aufgabe 8</b><br>Füllt den Merkkasten aus. Tragt euer Ergebnis im Selbstcheck ein.</div>
+  </div>
+  <div class="pager"><button class="btn" data-go="k7">← Kapitel 7</button><button class="btn" data-go="start">Zur Übersicht</button></div>
+</section>
+</main>
+
+<footer>Mathematik Klasse 6 · Brüche · Lernpfad „Erweitern und Kürzen“</footer>
+<div id="gloss" role="dialog" aria-live="polite" aria-label="Erklärung" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  /* ===================== INHALT: Glossar und Selbstcheck ===================== */
+  const GLOSSAR = {
+    'Anteil': 'Ein Teil vom Ganzen. Der Bruch 3/4 bedeutet: 3 von 4 gleich großen Stücken.',
+    'Zähler': 'Die obere Zahl im Bruch. Sie zählt die gefärbten Stücke.',
+    'Nenner': 'Die untere Zahl im Bruch. Sie sagt, in wie viele gleich große Stücke das Ganze geteilt ist.',
+    'gleichwertig': 'Zwei Brüche sind gleichwertig, wenn sie denselben Anteil beschreiben. Beispiel: 1/2 und 2/4.',
+    'Verfeinern': 'Die Einteilung feiner machen: Jedes Stück wird in gleich viele kleinere Stücke geschnitten.',
+    'Vergröbern': 'Die Einteilung gröber machen: Immer gleich viele Stücke werden zu einem größeren Stück zusammengefasst.',
+    'Erweitern': 'Zähler und Nenner mit derselben Zahl multiplizieren. Im Bild ist das Verfeinern.',
+    'Erweiterungszahl': 'Die Zahl, mit der Zähler und Nenner multipliziert werden. Sie sagt, in wie viele Teile jedes Stück geschnitten wird.',
+    'Kürzen': 'Zähler und Nenner durch dieselbe Zahl dividieren. Im Bild ist das Vergröbern.',
+    'Kürzungszahl': 'Die Zahl, durch die Zähler und Nenner dividiert werden. Sie sagt, wie viele Stücke zu einem zusammengefasst werden.',
+    'gemeinsamer Teiler': 'Eine Zahl, durch die sich Zähler und Nenner beide ohne Rest teilen lassen. Beispiel: 4 ist ein gemeinsamer Teiler von 8 und 12.',
+    'vollständig gekürzt': 'Ein Bruch ist vollständig gekürzt, wenn Zähler und Nenner keinen gemeinsamen Teiler außer 1 haben. Gröber geht es dann nicht mehr.'
+  };
+  const CHECK = [
+    { t: 'Was passiert im Bild, wenn ihr 2/5 mit 3 erweitert?', a: ['Jedes Stück wird in 3 Teile geschnitten.', 'Es kommen 3 gefärbte Stücke dazu.', 'Die gefärbte Fläche wird 3-mal so groß.'], r: 0,
+      w: 'Erweitern heißt verfeinern. Die gefärbte Fläche bleibt gleich.' },
+    { t: 'Erweitert 2/5 mit 3. Was kommt heraus?', a: ['5/8', '6/15', '6/5'], r: 1,
+      w: '2 · 3 = 6 und 5 · 3 = 15.' },
+    { t: 'Lena erweitert 3/4 und bekommt 6/8. Welcher Bruch ist größer?', a: ['6/8', '3/4', 'Beide sind gleich groß.'], r: 2,
+      w: 'Erweitern ändert nur die Einteilung. Der Anteil bleibt gleich.' },
+    { t: 'Kürzt 12/18 vollständig.', a: ['6/9', '2/3', '4/6'], r: 1,
+      w: '12 : 6 = 2 und 18 : 6 = 3.' },
+    { t: 'Warum kann man 4/9 nicht kürzen?', a: ['Weil 9 ungerade ist.', 'Weil 4 kleiner als 9 ist.', 'Weil 4 und 9 keinen gemeinsamen Teiler außer 1 haben.'], r: 2,
+      w: '4 und 9 kann man beide nur durch 1 teilen.' },
+    { t: 'Welcher Bruch ist NICHT gleichwertig zu 2/3?', a: ['4/6', '8/12', '4/5'], r: 2,
+      w: '4/5 entsteht durch plus 2 oben und unten. Das ist kein Erweitern.' }
+  ];
+
+  /* ===================== MECHANIK ===================== */
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const chapters = $$('.chapter');
+  const seen = new Set();
+  const nav = $('#chapnav'), toc = $('#toc');
+  let current = null;
+
+  /* Helfer für Brüche und Zeichnungen */
+  const NS = 'http://www.w3.org/2000/svg';
+  function E(tag, at, parent) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; }
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  function tx(svg, x, y, s, c) { const t = E('text', { x: x, y: y, class: c || 'lb', 'text-anchor': 'middle' }, svg); t.textContent = s; return t; }
+  const fr = (z, n, c) => '<span class="fr' + (c ? ' ' + c : '') + '"><span class="z">' + z + '</span><span class="n">' + n + '</span></span>';
+  const fmt = s => s.replace(/(\d+)\/(\d+)/g, (m, a, b) => fr(a, b, 'plain'));
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ST = {}, API = {};   // Schritt-Stand je Kapitel, Zugriffe der Schritte auf die Bilder
+  // Streifen: n Zellen, z gefärbt; o.line(i) liefert die Klasse der Linie i (oder nichts)
+  function strip(svg, o) {
+    const cw = o.w / o.n;
+    for (let i = 0; i < o.n; i++) E('rect', { x: o.x + i * cw, y: o.y, width: cw, height: o.h, class: 'cell' + (i < o.z ? ' on' : '') }, svg);
+    for (let i = 1; i < o.n; i++) { const c = o.line ? o.line(i) : 'ln'; if (c) E('path', { d: 'M' + (o.x + i * cw) + ' ' + o.y + 'v' + o.h, class: c }, svg); }
+    E('rect', { x: o.x, y: o.y, width: o.w, height: o.h, class: 'frame' }, svg);
+  }
+  function stepper(host, label, get, set) {
+    host.className = 'stp';
+    host.innerHTML = '<span class="lbl">' + label + '</span><button type="button" aria-label="' + label + ' kleiner">−</button><b></b><button type="button" aria-label="' + label + ' größer">+</button>';
+    const bs = $$('button', host), val = $('b', host);
+    bs[0].addEventListener('click', () => set(get() - 1));
+    bs[1].addEventListener('click', () => set(get() + 1));
+    return () => { val.textContent = get(); };
+  }
+  function seg(host, vals, get, set, lab) {
+    vals.forEach(v => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = lab ? lab(v) : v; b.addEventListener('click', () => set(v)); host.appendChild(b); });
+    return () => $$('button', host).forEach((b, i) => b.setAttribute('aria-pressed', String(get && String(vals[i]) === String(get()))));
+  }
+  function key(el, fn) { el.addEventListener('click', fn); el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } }); }
+  $$('.fx').forEach(el => { el.innerHTML = fmt(el.innerHTML); });
+  // Gespräche: Gesicht mit Namen und Sprechblase. HAIR = [hinter dem Gesicht, vor dem Gesicht, Farbe]
+  const HAIR = {
+    Mia: ['<circle cx="6" cy="31" r="6"/><circle cx="42" cy="31" r="6"/>', '<path d="M8 25a16 16 0 0 1 32 0q-16-10-32 0z"/>', '#7A4A21'],
+    Ben: ['', '<path d="M9 21a16 15 0 0 1 30 0q-15-6-30 0z"/>', '#2B2B2B'],
+    Tim: ['', '<path d="M9 22l2-11 6 6 7-10 7 10 6-6 2 11q-15-6-30 0z"/>', '#C9571A'],
+    Lena: ['<path d="M7 26a17 17 0 0 1 34 0v19H7z"/>', '<path d="M8 25a16 16 0 0 1 32 0q-6-9-16-9t-16 9z"/>', '#B8860B']
+  };
+  function says(root) { $$('.say', root).forEach(el => {
+    const w = el.dataset.who, h = HAIR[w];
+    el.innerHTML = '<span class="who"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="' + h[2] + '">' + h[0] + '</g><circle cx="24" cy="27" r="15" class="face"/><g fill="' + h[2] + '">' + h[1] + '</g>'
+      + '<circle cx="19" cy="27" r="1.9" fill="#16213E"/><circle cx="29" cy="27" r="1.9" fill="#16213E"/><path d="M18 33q6 5 12 0" fill="none" stroke="#16213E" stroke-width="2" stroke-linecap="round"/></svg>' + w + '</span><span class="bubble">' + fmt(el.innerHTML) + '</span>';
+  }); }
+  says(document);
+
+  chapters.forEach(sec => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = sec.dataset.label; b.dataset.go = sec.id;
+    nav.appendChild(b);
+    if (sec.id !== 'start') {
+      const t = document.createElement('button');
+      t.type = 'button'; t.dataset.go = sec.id;
+      const kicker = $('.kicker', sec);
+      t.textContent = (kicker ? kicker.textContent + ': ' : '') + $('h2', sec).textContent;
+      toc.appendChild(t);
+    }
+  });
+
+  function show(id, push) {
+    const sec = document.getElementById(id);
+    if (!sec || !sec.classList.contains('chapter')) return;
+    chapters.forEach(c => { c.hidden = c !== sec; });
+    current = sec; seen.add(id);
+    $$('button', nav).forEach(b => {
+      b.setAttribute('aria-current', b.dataset.go === id ? 'true' : 'false');
+      b.classList.toggle('seen', seen.has(b.dataset.go) && b.dataset.go !== id);
+      if (b.dataset.go === id && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center' });
+    });
+    if (push && location.hash !== '#' + id) { try { history.pushState(null, '', '#' + id); } catch (err) { /* Vorschau ohne Verlauf */ } }
+    window.scrollTo(0, 0);
+    const h = $('h1, h2', sec); if (h) h.focus({ preventScroll: true });
+    hideGloss();
+    document.dispatchEvent(new CustomEvent('chapter', { detail: id }));
+  }
+  function step(dir) {
+    const i = chapters.indexOf(current) + dir;
+    if (i >= 0 && i < chapters.length) show(chapters[i].id, true);
+  }
+
+  document.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]');
+    if (go) { show(go.dataset.go, true); return; }
+    const sb = e.target.closest('[data-st]');
+    if (sb && current && ST[current.id]) { stepGo(current.id, ST[current.id].i + +sb.dataset.st); return; }
+    const rv = e.target.closest('[data-reveal]');
+    if (rv) {
+      const body = document.getElementById(rv.dataset.reveal);
+      body.hidden = !body.hidden; rv.setAttribute('aria-expanded', String(!body.hidden));
+      return;
+    }
+    const term = e.target.closest('.term');
+    if (term) { showGloss(term); return; }
+    if (!e.target.closest('#gloss')) hideGloss();
+  });
+  window.addEventListener('popstate', () => show((location.hash || '#start').slice(1) || 'start', false));
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input, textarea, select')) return;
+    if (e.key === 'Escape') { hideGloss(); return; }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); step(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+  });
+
+  /* Glossar */
+  const gloss = $('#gloss');
+  let glossFor = null;
+  function showGloss(btn) {
+    if (glossFor === btn && !gloss.hidden) { hideGloss(); return; }
+    glossFor = btn;
+    gloss.innerHTML = '';
+    const p = document.createElement('p');
+    const b = document.createElement('b'); b.textContent = btn.textContent + ': ';
+    p.appendChild(b); p.appendChild(document.createTextNode(GLOSSAR[btn.dataset.t] || ''));
+    const close = document.createElement('button');
+    close.className = 'btn small'; close.type = 'button'; close.textContent = 'Schließen';
+    close.addEventListener('click', () => { hideGloss(); btn.focus(); });
+    gloss.appendChild(p); gloss.appendChild(close);
+    gloss.hidden = false;
+  }
+  function hideGloss() { gloss.hidden = true; glossFor = null; }
+
+  /* Beamer und Vollbild */
+  const beamerBtn = $('#beamerBtn'), fullBtn = $('#fullBtn');
+  beamerBtn.addEventListener('click', () => {
+    const on = !document.documentElement.classList.contains('beamer');
+    document.documentElement.classList.toggle('beamer', on);
+    beamerBtn.setAttribute('aria-pressed', String(on));
+  });
+  if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+    fullBtn.hidden = false;
+    fullBtn.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen().catch(() => {});
+    });
+  }
+
+  /* ===================== KAPITEL 1: Tafeln übereinanderlegen ===================== */
+  (function () {
+    const s = $('#s1'), btn = $('#overlay'), body = $('#r1');
+    const W = 220, H = 150, Y = 50, XA = 20, XB = 320;
+    tx(s, XA + W / 2, 30, 'Mia: 3 von 4 Riegeln');
+    tx(s, XB + W / 2, 30, 'Ben: 9 von 12 Stückchen');
+    strip(s, { x: XA, y: Y, w: W, h: H, n: 4, z: 3 });
+    const g = E('g', { class: 'slide' }, s);
+    for (let i = 0; i < 4; i++) E('rect', { x: XB + i * W / 4, y: Y, width: W / 4, height: H, class: 'ben cell' + (i < 3 ? ' on' : '') }, g);
+    for (let j = 1; j < 3; j++) E('path', { d: 'M' + XB + ' ' + (Y + j * H / 3) + 'h' + W, class: 'cut' }, g);
+    for (let i = 1; i < 4; i++) E('path', { d: 'M' + (XB + i * W / 4) + ' ' + Y + 'v' + H, class: 'ln' }, g);
+    E('rect', { x: XB, y: Y, width: W, height: H, class: 'frame' }, g);
+    let guess = null, on = false;
+    const upd = seg($('#vote'), ['Mia', 'Ben', 'beide gleich'], () => guess, v => { guess = v; upd(); did('k1-vote'); });
+    upd();
+    btn.addEventListener('click', () => {
+      on = !on;
+      g.style.transform = on ? 'translate(' + (XA - XB) + 'px,0)' : '';
+      btn.textContent = on ? 'Tafeln wieder trennen' : 'Tafeln übereinanderlegen';
+      btn.setAttribute('aria-pressed', String(on));
+      body.hidden = !on; if (on) did('k1-over');
+    });
+  })();
+
+  /* ===================== KAPITEL 2: Riegel schneiden (Verfeinern) ===================== */
+  (function () {
+    const svg = $('#s2'), out = $('#k2out'), play = $('#k2play');
+    const X = 10, Y = 10, W = 540, H = 230;
+    let n = 3, z = 2, m = 2, cuts = [1, 1, 1], timer = 0;
+    const uz = stepper($('#k2z'), 'Riegel gefärbt', () => z, v => { stop(); z = clamp(v, 1, n); glue(); });
+    const un = stepper($('#k2n'), 'Riegel insgesamt', () => n, v => { stop(); n = clamp(v, 2, 6); z = Math.min(z, n); glue(); });
+    const um = seg($('#k2m'), [2, 3, 4, 5], () => m, v => { stop(); m = v; um(); });
+    function glue() { cuts = Array(n).fill(1); draw(); }
+    function all(k) { m = k; cuts = Array(n).fill(k); draw(new Set(cuts.map((c, i) => i))); did('k2-all' + k); }
+    function draw(fresh) {
+      clear(svg); const cw = W / n;
+      for (let i = 0; i < n; i++) {
+        const g = E('g', { class: 'tap', tabindex: 0, role: 'button', 'aria-label': 'Riegel ' + (i + 1) + (cuts[i] > 1 ? ', in ' + cuts[i] + ' Teile geschnitten' : ', ganz') }, svg);
+        E('rect', { x: X + i * cw, y: Y, width: cw, height: H, class: 'cell' + (i < z ? ' on' : '') }, g);
+        for (let j = 1; j < cuts[i]; j++) E('path', { d: 'M' + (X + i * cw) + ' ' + (Y + j * H / cuts[i]) + 'h' + cw, pathLength: 1, class: 'cut' + (fresh && fresh.has(i) ? ' draw' : '') }, g);
+        key(g, () => { stop(); cuts[i] = cuts[i] === m ? 1 : m; draw(new Set([i])); if (!cuts.every(c => c === cuts[0])) did('k2-one'); });
+      }
+      for (let i = 1; i < n; i++) E('path', { d: 'M' + (X + i * cw) + ' ' + Y + 'v' + H, class: 'ln' }, svg);
+      E('rect', { x: X, y: Y, width: W, height: H, class: 'frame', 'pointer-events': 'none' }, svg);
+      const k = cuts[0], eq = cuts.every(c => c === k);
+      const tot = cuts.reduce((a, b) => a + b, 0), col = cuts.slice(0, z).reduce((a, b) => a + b, 0);
+      out.innerHTML = eq
+        ? (k === 1 ? 'Noch nichts geschnitten. ' : 'Jeder Riegel ist in <b class="k">' + k + '</b> Teile geschnitten. ') + 'Stücke insgesamt: <b class="cn">' + tot + '</b> · davon gefärbt: <b class="cz">' + col + '</b> · <span class="nw">Bruch: ' + fr(col, tot) + '</span>'
+        : '<span class="warn">Achtung: Die Stücke sind nicht alle gleich groß.</span> So könnt ihr keinen Bruch ablesen. Schneidet alle Riegel gleich.';
+      uz(); un(); um();
+    }
+    function stop() { clearInterval(timer); timer = 0; play.textContent = '▶ Abspielen'; play.setAttribute('aria-pressed', 'false'); }
+    play.addEventListener('click', () => {
+      if (timer) { stop(); return; }
+      let s = 1; glue();
+      play.textContent = '❚❚ Pause'; play.setAttribute('aria-pressed', 'true');
+      timer = setInterval(() => { s++; if (s > 5) { stop(); return; } all(s); }, 1800);
+    });
+    $('#k2all').addEventListener('click', () => { stop(); all(m); });
+    $('#k2glue').addEventListener('click', () => { stop(); glue(); });
+    API.k2 = (a, b) => { stop(); z = a; n = b; m = 2; glue(); };
+    document.addEventListener('chapter', e => { if (e.detail !== 'k2') stop(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    draw();
+  })();
+
+  /* ===================== KAPITEL 3: Erweitern in vier Darstellungen ===================== */
+  (function () {
+    const R = $('#k3r'), C = $('#k3c'), L = $('#k3l'), P = $('#k3p');
+    let z = 3, n = 4, k = 1, op = 'mal';
+    const uz = stepper($('#k3z'), 'Zähler', () => z, v => { z = clamp(v, 1, n); draw(); });
+    const un = stepper($('#k3n'), 'Nenner', () => n, v => { n = clamp(v, 2, 6); z = Math.min(z, n); draw(); });
+    const uk = seg($('#k3k'), [1, 2, 3, 4, 5], () => k, v => { k = v; draw(); });
+    const uo = seg($('#k3op'), ['mal', 'plus'], () => op, v => { op = v; draw(); }, v => v === 'mal' ? '· Zahl (mal)' : '+ Zahl (plus)');
+    API.k3 = (a, b, c) => { z = a; n = b; k = c; op = 'mal'; draw(); };
+    function draw() {
+      const zk = z * k, nk = n * k;
+      $('#k3calc').innerHTML = fr(z, n) + '<span>=</span><span class="fr"><span class="z">' + z + ' <i class="k">· ' + k + '</i></span><span class="n">' + n + ' <i class="k">· ' + k + '</i></span></span><span>=</span>' + fr(zk, nk);
+      // Rechteck
+      clear(R); const cw = 240 / n, rh = 160 / k;
+      for (let i = 0; i < n; i++) E('rect', { x: 10 + i * cw, y: 10, width: cw, height: 160, class: 'cell' + (i < z ? ' on' : '') }, R);
+      for (let j = 1; j < k; j++) E('path', { d: 'M10 ' + (10 + j * rh) + 'h240', class: 'cut' }, R);
+      for (let i = 1; i < n; i++) E('path', { d: 'M' + (10 + i * cw) + ' 10v160', class: 'ln' }, R);
+      E('rect', { x: 10, y: 10, width: 240, height: 160, class: 'frame' }, R);
+      // Kreis
+      clear(C); const cx = 130, cy = 90, r = 80;
+      const pt = s => { const a = s / nk * 2 * Math.PI - Math.PI / 2; return (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); };
+      E('circle', { cx: cx, cy: cy, r: r, class: 'cell' + (z === n ? ' on' : '') }, C);
+      if (z < n) E('path', { d: 'M' + cx + ' ' + cy + 'L' + pt(0) + 'A' + r + ' ' + r + ' 0 ' + (z / n > .5 ? 1 : 0) + ' 1 ' + pt(zk) + 'Z', class: 'cell on' }, C);
+      for (let s = 0; s < nk; s++) if (s % k) E('path', { d: 'M' + cx + ' ' + cy + 'L' + pt(s), class: 'cut' }, C);
+      for (let s = 0; s < nk; s += k) E('path', { d: 'M' + cx + ' ' + cy + 'L' + pt(s), class: 'ln' }, C);
+      E('circle', { cx: cx, cy: cy, r: r, class: 'frame' }, C);
+      // Streifen und Zahlenstrahl
+      clear(L); const x0 = 30, w = 500, ay = 88, px = x0 + w * z / n;
+      strip(L, { x: x0, y: 12, w: w, h: 40, n: nk, z: zk, line: i => i % k ? 'cut' : 'ln' });
+      E('path', { d: 'M' + x0 + ' ' + ay + 'h' + w, class: 'ln' }, L);
+      for (let i = 0; i <= nk; i++) { const f = i % k ? 6 : 11; E('path', { d: 'M' + (x0 + w * i / nk) + ' ' + (ay - f) + 'v' + 2 * f, class: i % k ? 'cut' : 'ln' }, L); }
+      E('path', { d: 'M' + px + ' 52V' + ay, class: 'guide' }, L);
+      E('circle', { cx: px, cy: ay, r: 7, class: 'pt' }, L);
+      tx(L, x0, ay + 34, '0'); if (z < n) tx(L, x0 + w, ay + 34, '1');
+      tx(L, clamp(px, 80, 480), ay + 34, z + '/' + n + (k > 1 ? ' = ' + zk + '/' + nk : '') + (z === n ? ' = 1' : ''));
+      $('#k3out').innerHTML = k === 1
+        ? 'Erweiterungszahl 1: Nichts wird geschnitten. Der Bruch bleibt ' + fr(z, n) + '.'
+        : 'Jedes Stück wird in <b class="k">' + k + '</b> Teile geschnitten. Stücke: ' + n + ' → <b class="cn">' + nk + '</b>. Gefärbt: ' + z + ' → <b class="cz">' + zk + '</b>. Der Anteil bleibt gleich.';
+      // Test mal oder plus
+      clear(P); const z2 = op === 'mal' ? zk : z + k, n2 = op === 'mal' ? nk : n + k, c = z2 * n - z * n2;
+      tx(P, 40, 38, 'vorher', 'lb dim'); tx(P, 40, 94, 'nachher', 'lb dim');
+      strip(P, { x: 84, y: 14, w: 460, h: 36, n: n, z: z });
+      strip(P, { x: 84, y: 70, w: 460, h: 36, n: n2, z: z2, line: i => op === 'mal' && i % k ? 'cut' : 'ln' });
+      $('#k3pout').innerHTML = fr(z, n) + ' → ' + fr(z2, n2) + ': ' + (op === 'mal'
+        ? 'Beide Streifen sind gleich weit gefärbt. <span class="good">Der Anteil bleibt gleich.</span>'
+        : c === 0 ? 'Hier bleibt der Anteil nur zufällig gleich, weil alles gefärbt ist.'
+          : '<span class="warn">Die gefärbte Fläche ist ' + (c > 0 ? 'größer' : 'kleiner') + ' geworden.</span> Plus ist kein Erweitern!');
+      uz(); un(); uk(); uo(); did('k3-' + z + '-' + n + '-' + k); if (op === 'plus') did('k3-plus');
+    }
+    draw();
+  })();
+
+  /* ===================== KAPITEL 4: Linien wegradieren (Vergröbern) ===================== */
+  (function () {
+    const svg = $('#s4'), out = $('#k4out');
+    const X = 10, Y = 20, W = 580, H = 70;
+    let n = 12, z = 8, rem = new Set(), grp = 0;
+    const PRE = [[8, 12], [6, 9], [4, 10], [9, 12], [12, 18], [5, 12]];
+    const up = seg($('#k4pre'), PRE.map(f => f.join('/')), () => z + '/' + n, v => { const f = v.split('/'); z = +f[0]; n = +f[1]; reset(); }, v => fmt(v));
+    const uz = stepper($('#k4z'), 'Zähler', () => z, v => { z = clamp(v, 1, n); reset(); });
+    const un = stepper($('#k4n'), 'Nenner', () => n, v => { n = clamp(v, 2, 18); z = Math.min(z, n); reset(); });
+    seg($('#k4g'), [2, 3, 4, 5, 6], null, k => { grp = k; rem = new Set(); for (let i = 1; i < n; i++) if (i % k) rem.add(i); draw(); did('k4-g' + k); });
+    function reset() { rem = new Set(); grp = 0; draw(); }
+    API.k4 = (a, b) => { z = a; n = b; reset(); };
+    function draw() {
+      clear(svg); const cw = W / n;
+      strip(svg, { x: X, y: Y, w: W, h: H, n: n, z: z, line: i => rem.has(i) ? 'gone' : 'ln' });
+      const edges = [0]; for (let i = 1; i < n; i++) if (!rem.has(i)) edges.push(i); edges.push(n);
+      const sizes = []; let mixed = null;
+      for (let j = 0; j < edges.length - 1; j++) { const a = edges[j], b = edges[j + 1]; sizes.push(b - a); if (a < z && z < b) mixed = [a, b]; }
+      if (mixed) E('rect', { x: X + mixed[0] * cw, y: Y - 5, width: (mixed[1] - mixed[0]) * cw, height: H + 10, class: 'bad' }, svg);
+      for (let i = 1; i < n; i++) {
+        const hw = Math.min(cw, 44);
+        const r = E('rect', { x: X + i * cw - hw / 2, y: Y - 12, width: hw, height: H + 24, class: 'hit', tabindex: 0, role: 'button', 'aria-label': 'Linie ' + i + (rem.has(i) ? ' zurückholen' : ' wegradieren') }, svg);
+        key(r, () => { grp = 0; if (rem.has(i)) rem.delete(i); else rem.add(i); draw(); did('k4-line'); });
+      }
+      const k = sizes[0], eq = sizes.every(s => s === k);
+      let h;
+      if (!rem.size) h = 'Alle ' + n + ' Stücke sind da: ' + fr(z, n) + '. Radiert Linien weg.';
+      else if (!eq && grp && n % grp) h = '<span class="warn">' + n + ' Stücke lassen sich nicht in ' + grp + 'er-Gruppen aufteilen.</span> Am Ende bleibt ein kleineres Stück übrig.';
+      else if (mixed) h = '<span class="warn">Ein Stück ist nur teilweise gefärbt (rot umrandet).</span> So könnt ihr keinen Bruch ablesen.' + (grp ? ' ' + z + ' gefärbte Stücke lassen sich nicht in ' + grp + 'er-Gruppen aufteilen.' : ' Holt die Linie zurück.');
+      else if (!eq) h = '<span class="warn">Die Stücke sind noch nicht gleich groß.</span> Radiert weiter, bis alle Stücke gleich groß sind.';
+      else h = '<span class="good">Passt!</span> Aus immer <b class="k">' + k + '</b> Stücken wird eines. Jetzt: <b class="cn">' + n / k + '</b> Stücke, <b class="cz">' + z / k + '</b> gefärbt: ' + fr(z / k, n / k) + '. ' + (gcd(z / k, n / k) > 1 ? 'Geht es noch gröber?' : 'Gröber geht es nicht mehr.');
+      out.innerHTML = h;
+      up(); uz(); un();
+    }
+    draw();
+  })();
+
+  /* ===================== KAPITEL 5: Kürz-Werkstatt ===================== */
+  (function () {
+    const svg = $('#s5'), out = $('#k5out'), calc = $('#k5calc'), div = $('#r5');
+    let z0 = 12, n0 = 18, steps = [], note = '';
+    const PRE = [[12, 18], [6, 8], [4, 9], [15, 20]];
+    const up = seg($('#k5pre'), PRE.map(f => f.join('/')), () => z0 + '/' + n0, v => { const f = v.split('/'); z0 = +f[0]; n0 = +f[1]; reset(); }, v => fmt(v));
+    const uz = stepper($('#k5z'), 'Zähler', () => z0, v => { z0 = clamp(v, 1, n0); reset(); });
+    const un = stepper($('#k5n'), 'Nenner', () => n0, v => { n0 = clamp(v, 2, 24); z0 = Math.min(z0, n0); reset(); });
+    seg($('#k5k'), [2, 3, 4, 5, 6, 7, 8, 9, 10], null, k => {
+      const f = steps.reduce((a, b) => a * b, 1), z = z0 / f, n = n0 / f;
+      const bad = [z, n].filter(v => v % k);
+      if (bad.length) note = '<span class="warn">Mit ' + k + ' geht es nicht:</span> ' + bad.map(v => v + ' : ' + k).join(' und ') + (bad.length > 1 ? ' gehen' : ' geht') + ' nicht auf.';
+      else { steps.push(k); did('k5-' + z0 + '-' + n0 + '-' + k); note = z + ' : ' + k + ' = ' + z / k + ' und ' + n + ' : ' + k + ' = ' + n / k + '. Immer <b class="k">' + k + '</b> Stücke werden zu einem.'; }
+      draw();
+    });
+    $('#k5back').addEventListener('click', () => { steps.pop(); note = ''; draw(); });
+    function reset() { steps = []; note = ''; draw(); }
+    API.k5 = (a, b) => { z0 = a; n0 = b; reset(); };
+    const teiler = v => { const t = []; for (let i = 1; i <= v; i++) if (v % i === 0) t.push(i); return t; };
+    function draw() {
+      let z = z0, n = n0, h = fr(z, n);
+      steps.forEach(k => { z /= k; n /= k; h += '<span class="eq"><i class="k">: ' + k + '</i><span>=</span></span>' + fr(z, n); });
+      calc.innerHTML = h;
+      clear(svg); const f = n0 / n;
+      strip(svg, { x: 10, y: 12, w: 580, h: 56, n: n0, z: z0, line: i => i % f ? 'gone' : 'ln' });
+      const g = gcd(z, n), tz = teiler(z), tn = teiler(n), li = (a, b) => a.map(v => b.indexOf(v) >= 0 ? '<b class="k">' + v + '</b>' : v).join(', ');
+      div.innerHTML = 'Teiler von <b class="cz">' + z + '</b>: ' + li(tz, tn) + '<br>Teiler von <b class="cn">' + n + '</b>: ' + li(tn, tz) + '<br>Grün sind die gemeinsamen Teiler. Der größte ist <b class="k">' + g + '</b>.';
+      if (g === 1 && steps.length) did('k5-full');
+      out.innerHTML = (note ? note + ' ' : '') + (g === 1
+        ? '<span class="good">Vollständig gekürzt.</span> ' + z + ' und ' + n + ' haben keinen gemeinsamen Teiler außer 1.'
+        : (steps.length ? 'Es geht noch weiter.' : 'Wählt eine Kürzungszahl.'));
+      up(); uz(); un();
+    }
+    draw();
+  })();
+
+  /* ===================== KAPITEL 6: Bruchmauer mit Lineal ===================== */
+  (function () {
+    const svg = $('#s6'), out = $('#k6out'), sl = $('#k6sl');
+    const D = [1, 2, 3, 4, 5, 6, 8, 10, 12];
+    const NAME = { 1: 'Ganzes', 2: 'Halbe', 3: 'Drittel', 4: 'Viertel', 5: 'Fünftel', 6: 'Sechstel', 8: 'Achtel', 10: 'Zehntel', 12: 'Zwölftel' };
+    const X = 92, W = 440, RH = 30, Y0 = 10, H = D.length * RH, AY = Y0 + H + 36;
+    const P = []; D.forEach(d => { for (let i = 1; i <= d; i++) { const v = i * 120 / d; if (P.indexOf(v) < 0) P.push(v); } });
+    P.sort((a, b) => a - b);
+    let pos = 60, drag = false;
+    sl.max = P.length - 1;
+    const rows = D.map((d, r) => {
+      const y = Y0 + r * RH, cells = [];
+      const name = tx(svg, X - 8, y + RH / 2 + 5, NAME[d]); name.setAttribute('text-anchor', 'end');
+      for (let i = 0; i < d; i++) cells.push(E('rect', { x: X + i * W / d, y: y + 2, width: W / d, height: RH - 4, class: 'cell wall' }, svg));
+      const lab = tx(svg, X + W + 10, y + RH / 2 + 5, ''); lab.setAttribute('text-anchor', 'start');
+      return { d: d, cells: cells, name: name, lab: lab };
+    });
+    const shade = E('rect', { x: X, y: Y0, width: 0, height: H, class: 'shade' }, svg);
+    E('path', { d: 'M' + X + ' ' + AY + 'h' + W, class: 'ln' }, svg);
+    E('path', { d: 'M' + X + ' ' + (AY - 10) + 'v20M' + (X + W) + ' ' + (AY - 10) + 'v20', class: 'ln' }, svg);
+    tx(svg, X, AY + 32, '0'); tx(svg, X + W, AY + 32, '1');
+    const ruler = E('path', { d: '', class: 'ruler' }, svg);
+    const dot = E('circle', { cx: X, cy: AY, r: 7, class: 'pt' }, svg);
+    const handle = E('circle', { cx: X, cy: Y0 + H + 14, r: 13, class: 'handle' }, svg);
+    function upd() {
+      const lx = X + W * pos / 120, names = [];
+      rows.forEach(row => {
+        const fit = (pos * row.d) % 120 === 0, m = pos * row.d / 120;
+        row.cells.forEach((c, i) => c.setAttribute('class', 'cell wall' + (fit && i < m ? ' on' : '')));
+        row.name.setAttribute('class', fit ? 'lb' : 'lb dim');
+        row.lab.textContent = fit ? m + '/' + row.d : '';
+        if (fit) names.push(fr(m, row.d));
+      });
+      shade.setAttribute('width', lx - X);
+      ruler.setAttribute('d', 'M' + lx + ' ' + (Y0 - 6) + 'V' + AY);
+      dot.setAttribute('cx', lx); handle.setAttribute('cx', lx);
+      sl.value = P.indexOf(pos); did('k6-' + pos);
+      out.innerHTML = names.length > 1
+        ? names.join(' = ') + '<br>Diese ' + names.length + ' Brüche sind gleichwertig.'
+        : 'Hier passt nur ein Streifen: ' + names[0] + '.';
+    }
+    function fromX(cx) {
+      const r = svg.getBoundingClientRect(), v = ((cx - r.left) / r.width * 640 - X) / W * 120;
+      pos = P.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a); upd();
+    }
+    svg.addEventListener('click', e => fromX(e.clientX));
+    handle.addEventListener('pointerdown', e => { drag = true; if (handle.setPointerCapture) handle.setPointerCapture(e.pointerId); e.preventDefault(); });
+    handle.addEventListener('pointermove', e => { if (drag) fromX(e.clientX); });
+    handle.addEventListener('pointerup', () => { drag = false; });
+    handle.addEventListener('pointercancel', () => { drag = false; });
+    sl.addEventListener('input', () => { pos = P[+sl.value]; upd(); });
+    API.k6 = p => { pos = p; upd(); };
+    seg($('#k6jump'), ['1/2', '1/3', '2/3', '3/4', '2/5', '5/6'], null, v => { const f = v.split('/'); pos = 120 * f[0] / f[1]; upd(); }, v => fmt(v));
+    upd();
+  })();
+
+  /* ===================== KAPITEL 7: Trainer (nichts wird gespeichert) ===================== */
+  (function () {
+    const q = $('#t7q'), fb = $('#t7fb'), pic = $('#s7'), wrap = $('#t7wrap'), stat = $('#t7stat'), picBtn = $('#t7pic');
+    const BASE = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 6], [5, 6], [3, 8], [5, 8]];
+    const rnd = a => a[Math.floor(Math.random() * a.length)];
+    const inp = id => '<input id="' + id + '" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="' + (id === 'iz' ? 'Zähler' : 'Nenner') + '">';
+    let cur = null, serie = 0, best = 0, right = 0, total = 0, done = false, first = true;
+    function next() {
+      const b = rnd(BASE), a = b[0], n = b[1], k = rnd([2, 3, 4, 5]), type = rnd(['erw', 'erw', 'kurz', 'kurz', 'luecke', 'gleich']);
+      done = false; first = true; fb.innerHTML = ''; wrap.hidden = true; picBtn.setAttribute('aria-pressed', 'false'); $('#t7check').hidden = type === 'gleich';
+      if (type === 'erw') { cur = { type: type, f1: [a, n], f2: [a * k, n * k], k: k }; q.innerHTML = '<span>Erweitert ' + fr(a, n) + ' mit <b class="k">' + k + '</b>:</span><span class="fr"><span class="z">' + inp('iz') + '</span><span class="n">' + inp('in') + '</span></span>'; }
+      else if (type === 'kurz') { cur = { type: type, f1: [a * k, n * k], f2: [a, n], k: k }; q.innerHTML = '<span>Kürzt ' + fr(a * k, n * k) + ' vollständig:</span><span class="fr"><span class="z">' + inp('iz') + '</span><span class="n">' + inp('in') + '</span></span>'; }
+      else if (type === 'luecke') {
+        const top = Math.random() < .5; cur = { type: type, f1: [a, n], f2: [a * k, n * k], k: k, top: top };
+        q.innerHTML = '<span>Ergänzt:</span>' + fr(a, n) + '<span>=</span><span class="fr"><span class="z">' + (top ? inp('iz') : a * k) + '</span><span class="n">' + (top ? n * k : inp('in')) + '</span></span>';
+      } else {
+        const eq = Math.random() < .5, f2 = eq ? [a * k, n * k] : rnd([[a + k, n + k], [a * k, n * k + k]]);
+        cur = { type: type, f1: [a, n], f2: f2, k: k, eq: eq };
+        q.innerHTML = '<span>Gleich viel?</span>' + fr(a, n) + '<span>und</span>' + fr(f2[0], f2[1]) + '<span class="seg"><button type="button" data-a="1">gleich</button><button type="button" data-a="0">nicht gleich</button></span>';
+      }
+      drawPic();
+      const i = $('input', q); if (i && current && current.id === 'k7') i.focus({ preventScroll: true });
+    }
+    function drawPic() {
+      clear(pic);
+      [cur.f1, cur.f2].forEach((f, j) => {
+        strip(pic, { x: 70, y: 12 + j * 56, w: 480, h: 38, n: f[1], z: f[0] });
+        tx(pic, 34, 38 + j * 56, j && cur.type !== 'gleich' ? '?' : f[0] + '/' + f[1], 'lb');
+      });
+    }
+    function result(ok, text) {
+      if (first) { total++; if (ok) { right++; serie++; best = Math.max(best, serie); } else serie = 0; }
+      first = false; if (ok) done = true;
+      fb.innerHTML = (ok ? '<span class="good">✓ Richtig.</span> ' : '<span class="warn">✗ Noch nicht.</span> ') + text;
+      stats();
+    }
+    function check() {
+      if (done || !cur || cur.type === 'gleich') return;
+      const vz = $('#iz') ? parseInt($('#iz').value, 10) : cur.f2[0], vn = $('#in') ? parseInt($('#in').value, 10) : cur.f2[1];
+      if (isNaN(vz) || isNaN(vn)) { fb.innerHTML = 'Tragt zuerst eure Zahlen ein.'; return; }
+      const k = cur.k, f1 = cur.f1, f2 = cur.f2;
+      if (vz === f2[0] && vn === f2[1]) result(true, cur.type === 'kurz' ? f1[0] + ' : ' + k + ' = ' + f2[0] + ' und ' + f1[1] + ' : ' + k + ' = ' + f2[1] + '.' : f1[0] + ' · ' + k + ' = ' + f2[0] + ' und ' + f1[1] + ' · ' + k + ' = ' + f2[1] + '.');
+      else if (cur.type === 'kurz' && vn > 0 && vz * f2[1] === vn * f2[0] && vn < f1[1]) { fb.innerHTML = 'Richtig gekürzt, aber noch nicht vollständig. Kürzt weiter.'; }
+      else if (cur.type === 'kurz') result(false, 'Tipp: Sucht eine Zahl, durch die sich ' + f1[0] + ' und ' + f1[1] + ' beide teilen lassen.');
+      else if (cur.type === 'erw') result(false, 'Tipp: Zähler und Nenner mal ' + k + ' rechnen.');
+      else result(false, 'Tipp: Mit welcher Zahl wurde ' + (cur.top ? 'der Nenner ' + f1[1] : 'der Zähler ' + f1[0]) + ' multipliziert? Rechnet mit derselben Zahl.');
+    }
+    function stats() { stat.textContent = 'Richtig: ' + right + ' von ' + total + ' · Serie: ' + serie + ' · Beste Serie: ' + best; }
+    q.addEventListener('click', e => {
+      const b = e.target.closest('[data-a]'); if (!b || done) return;
+      const ok = (b.dataset.a === '1') === cur.eq;
+      result(ok, ok ? (cur.eq ? 'Erweitert mit ' + cur.k + '.' : 'Hier wurde nicht oben und unten mit derselben Zahl multipliziert.') : 'Schaut euch das Bild an: Sind beide Streifen gleich weit gefärbt?');
+      if (!ok) done = true;
+    });
+    q.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+    $('#t7check').addEventListener('click', check);
+    $('#t7next').addEventListener('click', next);
+    picBtn.addEventListener('click', () => { wrap.hidden = !wrap.hidden; picBtn.setAttribute('aria-pressed', String(!wrap.hidden)); });
+    next(); stats();
+  })();
+
+  /* ===================== KAPITEL 8: Zusammenfassung und Selbstcheck ===================== */
+  (function () {
+    const a = $('#sum1'), b = $('#sum2');
+    strip(a, { x: 10, y: 8, w: 540, h: 40, n: 3, z: 2 });
+    strip(a, { x: 10, y: 70, w: 540, h: 40, n: 6, z: 4, line: i => i % 2 ? 'cut' : 'ln' });
+    strip(b, { x: 10, y: 8, w: 540, h: 40, n: 8, z: 6 });
+    strip(b, { x: 10, y: 70, w: 540, h: 40, n: 8, z: 6, line: i => i % 2 ? 'gone' : 'ln' });
+    const host = $('#quiz'), score = $('#score');
+    let answers = [];
+    function render() {
+      host.innerHTML = '';
+      CHECK.forEach((q, qi) => {
+        const box = document.createElement('div'); box.className = 'q';
+        const p = document.createElement('p'); p.className = 'q-text'; p.innerHTML = (qi + 1) + ') ' + fmt(q.t);
+        const opts = document.createElement('div'); opts.className = 'q-opts';
+        const fb = document.createElement('p'); fb.className = 'q-fb'; fb.setAttribute('aria-live', 'polite');
+        q.a.forEach((text, ai) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'q-opt'; b.innerHTML = fmt(text);
+          if (answers[qi] != null) {
+            b.disabled = true;
+            if (ai === q.r) b.classList.add('ok');
+            if (ai === answers[qi] && ai !== q.r) b.classList.add('no');
+          }
+          b.addEventListener('click', () => { answers[qi] = ai; render(); });
+          opts.appendChild(b);
+        });
+        if (answers[qi] != null) fb.innerHTML = (answers[qi] === q.r ? '✓ Richtig. ' : '✗ Leider nicht. ') + fmt(q.w);
+        box.appendChild(p); box.appendChild(opts); box.appendChild(fb); host.appendChild(box);
+      });
+      const right = CHECK.filter((q, i) => answers[i] === q.r).length;
+      score.textContent = right + ' von ' + CHECK.length + ' richtig';
+    }
+    $('#quizReset').addEventListener('click', () => { answers = []; render(); });
+    render();
+  })();
+
+  /* ===================== SCHRITT FÜR SCHRITT ===================== */
+  // t = Auftrag, on = Aktion, die den Schritt abhakt, init = Bild vorbereiten, ab = [Aufgabe, Auftrag fürs Arbeitsblatt], talk = Gespräch, merke = Merksatz
+  const TERM = (k, s) => '<button class="term" data-t="' + k + '">' + (s || k) + '</button>';
+  const STEPS = {
+    k1: [
+      { t: 'Wer hat mehr gegessen? Tippt eure Vermutung an.', on: 'k1-vote', ab: ['1', 'Kreuzt eure Vermutung an.'] },
+      { t: 'Tippt auf „Tafeln übereinanderlegen“. Schaut genau hin.', on: 'k1-over' },
+      { t: 'Lest den Kasten unter dem Bild.', ab: ['1', 'Schreibt auf, was ihr seht.'] }
+    ],
+    k2: [
+      { t: 'Tippt auf <b>einen</b> Riegel. Das Messer schneidet ihn.', on: 'k2-one', init: () => API.k2(2, 3), ab: ['2a', 'Schreibt auf, was die Lernumgebung meldet.'] },
+      { t: 'Die Stücke müssen gleich groß sein. Tippt auf „Alle Riegel schneiden“. Das heißt ' + TERM('Verfeinern') + '.', on: 'k2-all2', ab: ['2b', 'Füllt die Spalte „2 Teile“ aus.'] },
+      { t: 'Wählt das Messer 3. Tippt wieder auf „Alle Riegel schneiden“.', on: 'k2-all3', ab: ['2b', 'Füllt die Spalte „3 Teile“ aus.'] },
+      { t: 'Wählt das Messer 4. Schneidet alle Riegel.', on: 'k2-all4', ab: ['2b', 'Füllt die Spalte „4 Teile“ aus.'] },
+      { t: 'Schaut eure Tabelle an. Was ändert sich? Was bleibt gleich?', ab: ['2c', 'Ergänzt den Satz.'] },
+      { t: '★ Für Schnelle: Probiert eigene Brüche aus.' }
+    ],
+    k3: [
+      { t: 'Der Bruch ist 3/4. Tippt bei „Erweiterungszahl“ auf 2. Schaut auf Rechnung und Bilder.', on: 'k3-3-4-2', init: () => API.k3(3, 4, 1), ab: ['3a', 'Linkes Bild: Zeichnet den Schnitt ein. Ergänzt die Rechnung.'] },
+      { t: 'Neuer Bruch: 2/5. Tippt auf 3.', on: 'k3-2-5-3', init: () => API.k3(2, 5, 1), ab: ['3a', 'Rechtes Bild: Zeichnet die Schnitte ein. Ergänzt die Rechnung.'] },
+      { t: 'Probiert andere Zahlen. Bewegt sich der rote Punkt?', ab: ['3b', 'Ergänzt die fehlenden Zahlen.'] },
+      { talk: [['Tim', '2/3 = 4/5. Ich rechne oben und unten plus 2.'], ['Lena', 'Stimmt das? Wir testen es!']], t: 'Unter den Bildern ist ein neuer Kasten. Tippt dort auf „+ Zahl (plus)“.', on: 'k3-plus', init: () => API.k3(2, 3, 2), ab: ['3c', 'Erklärt Tims Fehler.'] },
+      { merke: 'Erweitern = verfeinern: Zähler und Nenner mal dieselbe Zahl. Der Anteil bleibt gleich.' }
+    ],
+    k4: [
+      { t: 'Tippt auf eine Linie. Sie wird wegradiert. Lest die Meldung.', on: 'k4-line', init: () => API.k4(8, 12) },
+      { t: 'Jetzt mit System: Tippt bei „Immer … Stücke zusammenfassen“ auf 2.', on: 'k4-g2', init: () => API.k4(8, 12), ab: ['4a', 'Oberer Streifen: Zieht dick nach, was bleibt. Ergänzt den Bruch.'] },
+      { t: 'Tippt jetzt auf 4.', on: 'k4-g4', init: () => API.k4(8, 12), ab: ['4a', 'Unterer Streifen: Zieht dick nach, was bleibt. Ergänzt den Bruch.'] },
+      { talk: [['Ben', 'Ich fasse immer 3 Stücke zusammen.'], ['Mia', 'Klappt das hier?']], t: 'Tippt auf 3. Was ist rot umrandet?', on: 'k4-g3', init: () => API.k4(8, 12), ab: ['4b', 'Erklärt, warum das nicht klappt.'] },
+      { merke: 'Regeln beim Vergröbern: Alle Stücke sind gleich groß. Kein Stück ist nur teilweise gefärbt.', t: '★ Für Schnelle: Probiert andere Brüche aus.' }
+    ],
+    k5: [
+      { t: 'Der Bruch ist 8/12. Tippt bei „Kürzen mit“ auf 4.', on: 'k5-8-12-4', init: () => API.k5(8, 12), ab: ['5a', 'Links: Ergänzt die Rechnung.'] },
+      { t: 'Neuer Bruch: 6/9. Kürzt mit 3.', on: 'k5-6-9-3', init: () => API.k5(6, 9), ab: ['5a', 'Rechts: Ergänzt die Rechnung.'] },
+      { t: 'Oben stehen jetzt vier Brüche. Kürzt jeden, bis „Vollständig gekürzt“ erscheint.', on: 'k5-full', init: () => API.k5(12, 18), ab: ['5b', 'Tragt die gekürzten Brüche ein.'] },
+      { t: 'Bei 4/9 klappt keine Zahl. Tippt auf „Teiler anzeigen“. Gibt es einen ' + TERM('gemeinsamer Teiler', 'gemeinsamen Teiler') + '?', init: () => API.k5(4, 9), ab: ['5b', 'Kreist den Bruch ein. Begründet.'] },
+      { talk: [['Tim', 'Nach dem Kürzen ist der Bruch kleiner!'], ['Lena', 'Nein. 8/12 und 2/3 sind gleich viel. Nur die Stücke sind größer.']], merke: 'Kürzen = vergröbern: Zähler und Nenner durch dieselbe Zahl. Der Anteil bleibt gleich.' }
+    ],
+    k6: [
+      { t: 'Das rote Lineal steht bei 1/2. Die gefärbten Streifen passen genau.', init: () => API.k6(60), ab: ['6a', 'Notiert alle Brüche für 1/2.'] },
+      { t: 'Schiebt das Lineal auf 2/3.', on: 'k6-80', ab: ['6a', 'Notiert alle Brüche für 2/3.'] },
+      { t: 'Schiebt das Lineal auf 3/4. Welcher Achtel-Bruch passt auch?', on: 'k6-90', ab: ['6b', 'Markiert drei Viertel und sechs Achtel am Zahlenstrahl.'] },
+      { merke: 'Passende Brüche sind gleichwertig. Sie liegen an derselben Stelle am Zahlenstrahl.', t: '★ Für Schnelle: Findet eine Stelle, an der nur ein Streifen passt.' }
+    ]
+  };
+  function stepRender(ch) {
+    const st = ST[ch], list = STEPS[ch], s = list[st.i], box = $('#st-' + ch), ok = st.done[st.i];
+    let h = '<div class="st-head"><span>Schritt ' + (st.i + 1) + ' von ' + list.length + '</span><span class="dots">' + list.map((x, j) => '<i' + (j <= st.i ? ' class="d"' : '') + '></i>').join('') + '</span></div>';
+    if (s.talk) h += '<div class="talk">' + s.talk.map((x, j) => '<div class="say' + (j % 2 ? ' r' : '') + '" data-who="' + x[0] + '">' + x[1] + '</div>').join('') + '</div>';
+    if (s.merke) h += '<div class="merke"><span class="tag">Merke</span>' + s.merke + '</div>';
+    if (s.t) h += '<p class="st-do">' + fmt(s.t) + (ok ? ' <span class="st-ok">✓ Geschafft!</span>' : '') + '</p>';
+    if (s.ab) h += '<p class="st-ab"><b>✎ Arbeitsblatt ' + s.ab[0] + ':</b> ' + fmt(s.ab[1]) + '</p>';
+    h += '<div class="row"><button type="button" class="btn small" data-st="-1"' + (st.i ? '' : ' disabled') + '>← Zurück</button>'
+      + (st.i < list.length - 1 ? '<button type="button" class="btn small' + (!s.on || ok ? ' primary' : '') + '" data-st="1">Weiter →</button>' : '<span class="st-ok">Kapitel geschafft ✓</span>') + '</div>';
+    box.innerHTML = h; says(box);
+    $$('[data-from]', document.getElementById(ch)).forEach(el => { el.hidden = st.i + 1 < +el.dataset.from; });
+  }
+  function stepGo(ch, i) {
+    const st = ST[ch]; st.i = clamp(i, 0, STEPS[ch].length - 1);
+    const s = STEPS[ch][st.i]; if (s.init) s.init();
+    stepRender(ch);
+  }
+  function did(name) {
+    const ch = current && current.id, st = ch && ST[ch];
+    if (st && STEPS[ch][st.i].on === name && !st.done[st.i]) { st.done[st.i] = true; stepRender(ch); }
+  }
+  Object.keys(STEPS).forEach(ch => { ST[ch] = { i: 0, done: [] }; stepGo(ch, 0); });
+
+  show((location.hash || '#start').slice(1) || 'start', false);
+})();
+</script>
+<!--uebersicht--><a href="../../../../../index.html#mathematik" id="__uebs_link" aria-label="Zur Übersicht (verlässt die Lernumgebung)" style="position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:calc(env(safe-area-inset-left,0px) + 12px);z-index:2147483000;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;background:#556079;color:#E6EAF2;border:1px solid rgba(255,255,255,.2);font:600 13px/1 Arial,Helvetica,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none">&larr;&nbsp;Übersicht</a>
+<div id="__uebs_box" role="dialog" aria-modal="true" aria-labelledby="__uebs_titel" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483001;background:rgba(10,18,36,.62);align-items:center;justify-content:center;padding:16px;font:18px/1.45 Arial,Helvetica,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none"><div style="background:#fff;color:#111;max-width:440px;width:100%;border-radius:16px;padding:20px 22px;border:4px solid #D97706;box-shadow:0 8px 32px rgba(0,0,0,.45)"><p id="__uebs_titel" style="margin:0 0 8px;font-weight:700;font-size:21px">Achtung: Lernumgebung verlassen?</p><p style="margin:0 0 16px">Wenn du jetzt zur Übersicht gehst, verlässt du diese Lernumgebung. Dein aktueller Stand kann dabei verloren gehen.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" id="__uebs_bleiben" style="min-height:52px;padding:0 20px;font:700 18px Arial,Helvetica,sans-serif;border:3px solid #1B2A4A;border-radius:12px;background:#1B2A4A;color:#fff;touch-action:manipulation">Hier bleiben</button><button type="button" id="__uebs_gehen" style="min-height:52px;padding:0 20px;font:700 18px Arial,Helvetica,sans-serif;border:3px solid #1B2A4A;border-radius:12px;background:#fff;color:#1B2A4A;touch-action:manipulation">Trotzdem zur Übersicht</button></div></div></div>
+<script>(function(){var l=document.getElementById('__uebs_link'),b=document.getElementById('__uebs_box'),s=document.getElementById('__uebs_bleiben'),g=document.getElementById('__uebs_gehen');if(!l||!b)return;function zu(){b.style.display='none';l.focus();}l.addEventListener('click',function(e){e.preventDefault();b.style.display='flex';s.focus();});s.addEventListener('click',zu);g.addEventListener('click',function(){location.href=l.getAttribute('href');});b.addEventListener('pointerdown',function(e){if(e.target===b)zu();});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&b.style.display!=='none')zu();});})();</script><!--/uebersicht-->
+</body>
+</html>

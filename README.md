@@ -38,6 +38,7 @@ Reines HTML/CSS/JavaScript – kein Build, keine Installation, keine Internetver
 
 | Klasse | Thema | Animation |
 |---|---|---|
+| 6 | Brüche | Erweitern und Kürzen: verfeinern und vergröbern (Lernpfad) |
 | 7 | Geometrie | Winkel messen und zeichnen |
 | 7 | Geometrie | Besondere Linien im Dreieck |
 | 7 | Geometrie | Satz des Thales |
